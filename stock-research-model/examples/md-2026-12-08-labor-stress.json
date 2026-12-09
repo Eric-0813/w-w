@@ -1,0 +1,200 @@
+{
+  "instrument": "equity",
+  "model_sector": "healthcare",
+  "resolved_ticker": "NYSE:MD",
+  "target": {
+    "ocf": 226.885,
+    "capex": 17.293,
+    "earnings": 150.089,
+    "ebitda": 236.358,
+    "net_debt": 265.804,
+    "shares_m": 78.124716,
+    "growth": 1.9080939763072235,
+    "period_end": "2026-09-30",
+    "published_on": "2026-10-29",
+    "shares_date": "2026-10-27",
+    "shares_available_on": "2026-10-29",
+    "filing": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/md-20260930.htm",
+    "share_filing": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/0001193125-26-436952-index.htm",
+    "ticker": "NYSE:MD",
+    "issuer_id": "893949",
+    "reported_growth": 1.9080939763072235,
+    "peer_group": "",
+    "comparable": true,
+    "currency": "USD",
+    "quote_currency": "USD",
+    "return_currency": "USD",
+    "available_on": "2026-10-29",
+    "close_date": "2026-12-08",
+    "vendor_cap": null,
+    "rank_exclusions": [],
+    "quote": "https://finance.yahoo.com/quote/MD/history/",
+    "total_return": 38.29392835301637,
+    "close": 29.829999923706055,
+    "share_basis_matches": true
+  },
+  "peers": [],
+  "evidence": [
+    {
+      "metric": "ocf",
+      "components": [
+        {
+          "role": "current_ytd",
+          "unit": "USD",
+          "value_m": 112.783,
+          "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/0001193125-26-436952-index.htm",
+          "start": "2026-01-01",
+          "end": "2026-09-30",
+          "filed": "2026-10-29"
+        },
+        {
+          "role": "prior_fy",
+          "unit": "USD",
+          "value_m": 271.091,
+          "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526058074/0001193125-26-058074-index.htm",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "filed": "2026-02-19"
+        },
+        {
+          "role": "prior_ytd",
+          "unit": "USD",
+          "value_m": 156.989,
+          "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/0001193125-26-436952-index.htm",
+          "start": "2025-01-01",
+          "end": "2025-09-30",
+          "filed": "2026-10-29"
+        }
+      ]
+    },
+    {
+      "metric": "capex",
+      "components": [
+        {
+          "role": "current_ytd",
+          "unit": "USD",
+          "value_m": 12.006,
+          "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/0001193125-26-436952-index.htm",
+          "start": "2026-01-01",
+          "end": "2026-09-30",
+          "filed": "2026-10-29"
+        },
+        {
+          "role": "prior_fy",
+          "unit": "USD",
+          "value_m": 18.458,
+          "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526058074/0001193125-26-058074-index.htm",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "filed": "2026-02-19"
+        },
+        {
+          "role": "prior_ytd",
+          "unit": "USD",
+          "value_m": 13.171,
+          "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/0001193125-26-436952-index.htm",
+          "start": "2025-01-01",
+          "end": "2025-09-30",
+          "filed": "2026-10-29"
+        }
+      ]
+    },
+    {
+      "metric": "net_debt",
+      "components": [
+        {
+          "role": "total_debt",
+          "unit": "USD",
+          "value_m": 577.72,
+          "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/md-20260930.htm",
+          "start": "",
+          "end": "2026-09-30",
+          "filed": "2026-10-29"
+        },
+        {
+          "role": "cash",
+          "unit": "USD",
+          "value_m": 311.916,
+          "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/md-20260930.htm",
+          "start": "",
+          "end": "2026-09-30",
+          "filed": "2026-10-29"
+        }
+      ]
+    },
+    {
+      "metric": "shares_m",
+      "components": [
+        {
+          "role": "reported",
+          "unit": "SHARES",
+          "value_m": 78.124716,
+          "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/0001193125-26-436952-index.htm",
+          "start": "",
+          "end": "2026-10-27",
+          "filed": "2026-10-29"
+        }
+      ]
+    }
+  ],
+  "narrative": "用本次可核实的官方披露复核。 [财报](<https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/md-20260930.htm>)",
+  "value_investing": {
+    "moat": {
+      "assessment": "supported",
+      "advantage": "已在医院部署的 NICU 专科医生网络难以临时替换。2025 年末约有 1,350 名医生提供新生儿临床服务。",
+      "risk": "医院合约有续约和提前终止风险，保险及 Medicaid 定价和应收现金回款影响股东收益。",
+      "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526058074/md-20251231.htm",
+      "published_on": "2026-02-19",
+      "risk_source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/md-20260930.htm",
+      "risk_published_on": "2026-10-29"
+    },
+    "cash": {
+      "currency": "USD",
+      "outside_fcf_outflows_m": 36.203,
+      "outflows_source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/md-20260930.htm",
+      "outflows_published_on": "2026-10-29",
+      "outflows_detail": "保守口径额外扣除过去十二个月实际支付的融资租赁本金 1.766、诊所收购款 11 及定期贷款本金 23.437 百万。",
+      "reference_basis": "prior_fiscal_year",
+      "reference_before_costs_m": 252.633,
+      "reference_deductions_m": 47.128,
+      "reference_source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526058074/md-20251231.htm",
+      "reference_start": "2025-01-01",
+      "reference_end": "2025-12-31",
+      "reference_published_on": "2026-02-19",
+      "reference_detail": "全年经营现金流 271.091 减现金资本开支 18.458，再扣融资租赁本金、已支付或有款、诊所收购与定期贷款本金合计 47.128 百万。"
+    },
+    "industry": {
+      "subsector": "services",
+      "primary": {
+        "code": "labor_cost_share",
+        "value": 69.84003171931951,
+        "unit": "%",
+        "detail": "2026年前九个月诊所薪资及福利10.23403亿美元除以净收入14.65353亿美元。",
+        "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/md-20260930.htm",
+        "published_on": "2026-10-29"
+      },
+      "secondary": {
+        "code": "fcf_margin",
+        "value": 10.698250850890497,
+        "unit": "%",
+        "detail": "近期十二个月合并经营现金流2.26885亿美元减现金资本开支0.17293亿美元，再除以报告营收19.59124亿美元。营收和现金流由2025全年加本年前九个月减上年同期；全年参照 https://www.sec.gov/Archives/edgar/data/893949/000119312526058074/md-20251231.htm",
+        "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526436952/md-20260930.htm",
+        "published_on": "2026-10-29"
+      },
+      "stress": {
+        "exposure_m": 1340.874,
+        "shock_pct": 2,
+        "cash_flow_through_pct": 100,
+        "currency": "USD",
+        "detail": "2025全年诊所薪资及福利13.40874亿美元。假设未来在现有现金流基准之外再增加2%的人工成本，并承受100%现金传导，不假设提价、税盾或效率抵消。该假设用于敏感性，不含到期本金。",
+        "source": "https://www.sec.gov/Archives/edgar/data/893949/000119312526058074/md-20251231.htm",
+        "published_on": "2026-02-19"
+      }
+    }
+  },
+  "disclosure_identity": {
+    "cusip": "58502B106",
+    "published_on": "2026-04-30",
+    "source": "https://www.sec.gov/files/investment/13flist2026q1.pdf#page=462"
+  }
+}

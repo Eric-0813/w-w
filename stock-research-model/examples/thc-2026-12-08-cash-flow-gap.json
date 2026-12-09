@@ -1,0 +1,280 @@
+{
+  "instrument": "equity",
+  "model_sector": "healthcare",
+  "resolved_ticker": "NYSE:THC",
+  "target": {
+    "ocf": 4238.0,
+    "capex": 910.0,
+    "earnings": 2899.0,
+    "ebitda": 6292.0,
+    "net_debt": 10569,
+    "shares_m": 79.588,
+    "growth": 6.2236286919831185,
+    "period_end": "2026-09-30",
+    "published_on": "2026-10-29",
+    "shares_date": "2026-10-23",
+    "shares_available_on": "2026-10-29",
+    "filing": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/thc-20260930.htm",
+    "share_filing": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/0000070318-26-000050-index.htm",
+    "ticker": "NYSE:THC",
+    "issuer_id": "70318",
+    "comparable": true,
+    "rank_exclusions": [
+      "cash_quality",
+      "valuation",
+      "growth",
+      "leverage"
+    ],
+    "peer_group": "综合医院运营",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "return_currency": "USD",
+    "share_basis_matches": true,
+    "close": 275.69000244140625,
+    "close_date": "2026-12-08",
+    "available_on": "2026-10-29",
+    "total_return": 33.629007660236155,
+    "vendor_cap": null,
+    "reported_growth": 6.2236286919831185,
+    "quote": "https://finance.yahoo.com/quote/THC/history/?p=THC"
+  },
+  "peers": [
+    {
+      "ocf": 11169.0,
+      "capex": 5196.0,
+      "earnings": 6776.0,
+      "ebitda": 15924.0,
+      "net_debt": 49585.0,
+      "shares_m": 208.8925,
+      "growth": 5.820738987791096,
+      "period_end": "2026-09-30",
+      "published_on": "2026-10-29",
+      "shares_date": "2026-10-26",
+      "shares_available_on": "2026-10-29",
+      "filing": "https://www.sec.gov/Archives/edgar/data/860730/000119312526437871/hca-20260930.htm",
+      "share_filing": "https://www.sec.gov/Archives/edgar/data/860730/000119312526437871/0001193125-26-437871-index.htm",
+      "ticker": "NYSE:HCA",
+      "issuer_id": "860730",
+      "peer_group": "综合医院运营",
+      "comparable": true,
+      "rank_exclusions": [],
+      "currency": "USD",
+      "quote_currency": "USD",
+      "return_currency": "USD",
+      "share_basis_matches": true,
+      "close": 466.82,
+      "close_date": "2026-12-08",
+      "available_on": "2026-10-29",
+      "total_return": -3.1200376100588567,
+      "vendor_cap": null,
+      "reported_growth": 5.820738987791096,
+      "quote": "https://stockanalysis.com/stocks/hca/history/"
+    },
+    {
+      "ocf": 2056.18,
+      "capex": 940.952,
+      "earnings": 1461.754,
+      "ebitda": 2652.159,
+      "net_debt": 5538.592,
+      "shares_m": 57.652117,
+      "growth": 8.004065086820944,
+      "period_end": "2026-09-30",
+      "published_on": "2026-11-06",
+      "shares_date": "2026-10-31",
+      "shares_available_on": "2026-11-06",
+      "filing": "https://www.sec.gov/Archives/edgar/data/352915/000119312526451866/uhs-20260930.htm",
+      "share_filing": "https://www.sec.gov/Archives/edgar/data/352915/000119312526451866/uhs-20260930.htm",
+      "ticker": "NYSE:UHS",
+      "issuer_id": "352915",
+      "peer_group": "综合医院运营",
+      "comparable": true,
+      "rank_exclusions": [
+        "cash_quality",
+        "valuation"
+      ],
+      "currency": "USD",
+      "quote_currency": "USD",
+      "return_currency": "USD",
+      "share_basis_matches": true,
+      "close": 174.91,
+      "close_date": "2026-12-08",
+      "available_on": "2026-11-06",
+      "total_return": -22.29425018631779,
+      "vendor_cap": null,
+      "reported_growth": 8.004065086820944,
+      "quote": "https://stockanalysis.com/stocks/uhs/history/"
+    }
+  ],
+  "evidence": [
+    {
+      "metric": "ocf",
+      "components": [
+        {
+          "role": "current_ytd",
+          "unit": "USD",
+          "value_m": 3507.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/0000070318-26-000050-index.htm",
+          "start": "2026-01-01",
+          "end": "2026-09-30",
+          "filed": "2026-10-29"
+        },
+        {
+          "role": "prior_fy",
+          "unit": "USD",
+          "value_m": 3540.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000012/0000070318-26-000012-index.htm",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "filed": "2026-02-17"
+        },
+        {
+          "role": "prior_ytd",
+          "unit": "USD",
+          "value_m": 2809.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/0000070318-26-000050-index.htm",
+          "start": "2025-01-01",
+          "end": "2025-09-30",
+          "filed": "2026-10-29"
+        }
+      ]
+    },
+    {
+      "metric": "capex",
+      "components": [
+        {
+          "role": "current_ytd",
+          "unit": "USD",
+          "value_m": 546.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/0000070318-26-000050-index.htm",
+          "start": "2026-01-01",
+          "end": "2026-09-30",
+          "filed": "2026-10-29"
+        },
+        {
+          "role": "prior_fy",
+          "unit": "USD",
+          "value_m": 1010.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000012/0000070318-26-000012-index.htm",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "filed": "2026-02-17"
+        },
+        {
+          "role": "prior_ytd",
+          "unit": "USD",
+          "value_m": 646.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/0000070318-26-000050-index.htm",
+          "start": "2025-01-01",
+          "end": "2025-09-30",
+          "filed": "2026-10-29"
+        }
+      ]
+    },
+    {
+      "metric": "shares_m",
+      "components": [
+        {
+          "role": "reported",
+          "unit": "SHARES",
+          "value_m": 79.588,
+          "start": "",
+          "end": "2026-10-23",
+          "filed": "2026-10-29",
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/0000070318-26-000050-index.htm"
+        }
+      ]
+    },
+    {
+      "metric": "net_debt",
+      "components": [
+        {
+          "role": "total_debt",
+          "unit": "USD",
+          "value_m": 13243,
+          "start": "",
+          "end": "2026-09-30",
+          "filed": "2026-10-29",
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/thc-20260930.htm"
+        },
+        {
+          "role": "cash",
+          "unit": "USD",
+          "value_m": 2674,
+          "start": "",
+          "end": "2026-09-30",
+          "filed": "2026-10-29",
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/thc-20260930.htm"
+        }
+      ]
+    },
+    {
+      "metric": "fcf_nonrecurring_receipts",
+      "components": [
+        {
+          "role": "reported",
+          "unit": "USD",
+          "value_m": 540,
+          "start": "2026-01-01",
+          "end": "2026-09-30",
+          "filed": "2026-10-29",
+          "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/thc-20260930.htm"
+        }
+      ]
+    }
+  ],
+  "narrative": "美国12月8日常规收盘275.69美元。2026年首九月同院人工成本率44.5%，同比降1.8个百分点；TTM全部现金资本开支9.10亿美元，包含扩张部分，不单独估算维持性支出。从33.28亿美元TTM简单自由现金流调减会计现金流口径纳入的一次性5.40亿美元及8.38亿美元少数股东实际分配，得到19.50亿美元历史口径；该结算对价在协议中与少数股权赎回的应付额对冲，不能理解为净收到同额现金。CommonSpirit合同预计2026年底结束。公司披露2026约4.50亿美元过渡相关调整后EBITDA预期在2027年消失，仍缺过渡后可比现金流基准。 [季度报表](<https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/thc-20260930.htm>) [投资者演示](<https://s23.q4cdn.com/674051945/files/content_files/Tenet-Third-Quarter-2026-Investor-Presentation_Revised_4pm.pdf#page=6>) [价格](<https://finance.yahoo.com/quote/THC/history/?p=THC>)",
+  "value_investing": {
+    "moat": {
+      "assessment": "supported",
+      "advantage": "USPI 的门诊手术中心规模和医生合作网络支撑转诊与利用率。",
+      "risk": "管理层预计约 450 百万合同过渡调整后 EBITDA 在 2027 年不再出现。",
+      "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000045/thc-20260930ex991earningsr.htm",
+      "published_on": "2026-10-29",
+      "risk_source": "https://s23.q4cdn.com/674051945/files/content_files/Tenet-Third-Quarter-2026-Investor-Presentation_Revised_4pm.pdf#page=6",
+      "risk_published_on": "2026-10-29"
+    },
+    "cash": {
+      "currency": "USD",
+      "outside_fcf_outflows_m": 838,
+      "outflows_source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/thc-20260930.htm",
+      "outflows_published_on": "2026-10-29",
+      "outflows_detail": "少数股东融资活动实际分配的TTM为2026年前九个月614＋2025全年809−2025年前九个月585＝838百万美元。另从OCF调整公司列示的540百万美元一次性结算，不将其视为净收到等额现金或重复扣减少数股权赎回。",
+      "reference_basis": "unknown",
+      "reference_before_costs_m": null,
+      "reference_deductions_m": null,
+      "reference_source": "",
+      "reference_start": "",
+      "reference_end": "",
+      "reference_published_on": "",
+      "reference_detail": "2025年仍有CommonSpirit持续经营合同，2026最新现金指引也跨越合同过渡及结算。缺少2027去过渡后、扣少数股东分配的可比全年基准。"
+    },
+    "industry": {
+      "subsector": "hospitals",
+      "primary": {
+        "code": "labor_cost_share",
+        "value": 44.5,
+        "unit": "%",
+        "detail": "2026首九月同院工资福利5,559/同院净经营营收12,482百万美元，约44.5%，上年同期46.3%。",
+        "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/thc-20260930.htm",
+        "published_on": "2026-10-29"
+      },
+      "secondary": {
+        "code": "total_cash_capex_proxy",
+        "value": 910,
+        "unit": "USD",
+        "detail": "TTM现金购置物业及设备546（2026首九月）＋1,010（2025全年）－646（2025首九月）＝910百万美元。维持性开支未单列，所用合并支出含增长/扩项。",
+        "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000050/thc-20260930.htm",
+        "published_on": "2026-10-29"
+      },
+      "stress": {
+        "exposure_m": 7382,
+        "shock_pct": 2,
+        "cash_flow_through_pct": 100,
+        "currency": "USD",
+        "detail": "2025完整财年同院工资福利为7,382百万美元。假设工资福利从已入账基准额外上升2%、未获得提价或生产率抵消，成本增加100%传导至税前现金，场景147.64百万美元。仅是偏保守的敏感性输入，不是指引，也未代替对Conifer停止后的现金流复核。",
+        "source": "https://www.sec.gov/Archives/edgar/data/70318/000007031826000012/thc-20251231.htm",
+        "published_on": "2026-02-17"
+      }
+    }
+  }
+}
