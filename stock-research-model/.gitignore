@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+.env*
+报告/
+定时信号状态.json*
+*.parquet
+*.样本.json.gz
+.DS_Store

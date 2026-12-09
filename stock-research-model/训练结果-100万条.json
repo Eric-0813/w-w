@@ -1,0 +1,292 @@
+{
+  "market": "US equity historical coverage, multiple sectors excluding financials",
+  "market_data": "combined",
+  "research_only": true,
+  "phase_bounds": [
+    [
+      "train",
+      "2010-01-01",
+      "2023-12-31"
+    ],
+    [
+      "validation",
+      "2024-01-01",
+      "2024-06-30"
+    ],
+    [
+      "test",
+      "2024-07-01",
+      "2025-12-04"
+    ]
+  ],
+  "minimum_training_observations": 1000000,
+  "weights": {
+    "trained": {
+      "cash_quality": 0.15041154377553156,
+      "valuation": 0.21885799607715067,
+      "growth": 0.2620614091320508,
+      "leverage": 0.2209001230043528,
+      "momentum": 0.14776892801091426
+    },
+    "manual": {
+      "cash_quality": 0.3,
+      "valuation": 0.25,
+      "growth": 0.2,
+      "leverage": 0.2,
+      "momentum": 0.05
+    },
+    "equal": {
+      "cash_quality": 0.2,
+      "valuation": 0.2,
+      "growth": 0.2,
+      "leverage": 0.2,
+      "momentum": 0.2
+    }
+  },
+  "coverage_and_results": {
+    "train": {
+      "observations": 1050645,
+      "issuers": 1269,
+      "filing_periods": 17874,
+      "filing_updates": 17886,
+      "focus_counts": {
+        "other": 931849,
+        "healthcare": 92534,
+        "telecom": 26262
+      },
+      "metrics": {
+        "trained": {
+          "observations": 1050645,
+          "signal_dates": 3205,
+          "rank_ic": 0.007550079672038121,
+          "gross_highest_score_minus_peers": 0.00043900460594922873,
+          "nonoverlapping_windows": 51,
+          "nonoverlapping_rank_ic": 0.0003604288911562022,
+          "nonoverlapping_gross_spread": -0.00144349268720436
+        },
+        "manual": {
+          "observations": 1050645,
+          "signal_dates": 3205,
+          "rank_ic": 0.025328722525661703,
+          "gross_highest_score_minus_peers": 0.006477698313802266,
+          "nonoverlapping_windows": 51,
+          "nonoverlapping_rank_ic": 0.00954507216750248,
+          "nonoverlapping_gross_spread": 0.005610662535788986
+        },
+        "equal": {
+          "observations": 1050645,
+          "signal_dates": 3205,
+          "rank_ic": 0.009304856419356265,
+          "gross_highest_score_minus_peers": 0.0021648321631416553,
+          "nonoverlapping_windows": 51,
+          "nonoverlapping_rank_ic": -0.0018435254792536068,
+          "nonoverlapping_gross_spread": 0.0004912451061844899
+        }
+      }
+    },
+    "validation": {
+      "observations": 31816,
+      "issuers": 606,
+      "filing_periods": 1061,
+      "filing_updates": 1061,
+      "focus_counts": {
+        "other": 28435,
+        "healthcare": 2750,
+        "telecom": 631
+      },
+      "metrics": {
+        "trained": {
+          "observations": 31816,
+          "signal_dates": 60,
+          "rank_ic": 0.05583809545032384,
+          "gross_highest_score_minus_peers": -0.010222818740348872,
+          "nonoverlapping_windows": 1,
+          "nonoverlapping_rank_ic": 0.16038746141940588,
+          "nonoverlapping_gross_spread": 0.00772477444702739
+        },
+        "manual": {
+          "observations": 31816,
+          "signal_dates": 60,
+          "rank_ic": 0.035568011773336336,
+          "gross_highest_score_minus_peers": -0.011484282689686147,
+          "nonoverlapping_windows": 1,
+          "nonoverlapping_rank_ic": 0.09319406372777554,
+          "nonoverlapping_gross_spread": 0.0007810819971420385
+        },
+        "equal": {
+          "observations": 31816,
+          "signal_dates": 60,
+          "rank_ic": 0.04765936659843487,
+          "gross_highest_score_minus_peers": 0.0022259507757848465,
+          "nonoverlapping_windows": 1,
+          "nonoverlapping_rank_ic": 0.13331028712512694,
+          "nonoverlapping_gross_spread": 0.04646227596842877
+        }
+      }
+    },
+    "test": {
+      "observations": 148169,
+      "issuers": 697,
+      "filing_periods": 3023,
+      "filing_updates": 3023,
+      "focus_counts": {
+        "other": 132466,
+        "healthcare": 13215,
+        "telecom": 2488
+      },
+      "metrics": {
+        "trained": {
+          "observations": 148169,
+          "signal_dates": 296,
+          "rank_ic": 0.07348531201860567,
+          "gross_highest_score_minus_peers": 0.03139226352935591,
+          "nonoverlapping_windows": 5,
+          "nonoverlapping_rank_ic": 0.05856486228699087,
+          "nonoverlapping_gross_spread": 0.026652175876569446
+        },
+        "manual": {
+          "observations": 148169,
+          "signal_dates": 296,
+          "rank_ic": 0.044350715161298654,
+          "gross_highest_score_minus_peers": 0.02291840356172045,
+          "nonoverlapping_windows": 5,
+          "nonoverlapping_rank_ic": 0.05148920009956072,
+          "nonoverlapping_gross_spread": 0.021209067196725495
+        },
+        "equal": {
+          "observations": 148169,
+          "signal_dates": 296,
+          "rank_ic": 0.0701959296797943,
+          "gross_highest_score_minus_peers": 0.03370044092338359,
+          "nonoverlapping_windows": 5,
+          "nonoverlapping_rank_ic": 0.057219409029062585,
+          "nonoverlapping_gross_spread": 0.027819216263026747
+        },
+        "focus_subsets": {
+          "healthcare": {
+            "trained": {
+              "observations": 13207,
+              "signal_dates": 296,
+              "rank_ic": 0.04158380040732983,
+              "gross_highest_score_minus_peers": 0.03606454282447257,
+              "nonoverlapping_windows": 5,
+              "nonoverlapping_rank_ic": 0.0802824381500852,
+              "nonoverlapping_gross_spread": 0.03381457471261654
+            },
+            "manual": {
+              "observations": 13207,
+              "signal_dates": 296,
+              "rank_ic": 0.007656433907584678,
+              "gross_highest_score_minus_peers": 0.048684070207455174,
+              "nonoverlapping_windows": 5,
+              "nonoverlapping_rank_ic": 0.12853129532016622,
+              "nonoverlapping_gross_spread": 0.0477102697413673
+            },
+            "equal": {
+              "observations": 13207,
+              "signal_dates": 296,
+              "rank_ic": 0.030353147294517203,
+              "gross_highest_score_minus_peers": 0.02870821936585186,
+              "nonoverlapping_windows": 5,
+              "nonoverlapping_rank_ic": 0.07211288276889469,
+              "nonoverlapping_gross_spread": 0.02219493220732806
+            }
+          },
+          "telecom": {
+            "trained": {
+              "observations": 2235,
+              "signal_dates": 293,
+              "rank_ic": -0.17570290915000814,
+              "gross_highest_score_minus_peers": -0.06779416975251586,
+              "nonoverlapping_windows": 5,
+              "nonoverlapping_rank_ic": -0.3271428571428571,
+              "nonoverlapping_gross_spread": -0.03850113339304242
+            },
+            "manual": {
+              "observations": 2235,
+              "signal_dates": 293,
+              "rank_ic": -0.1287465302109664,
+              "gross_highest_score_minus_peers": -0.0635040070257335,
+              "nonoverlapping_windows": 5,
+              "nonoverlapping_rank_ic": -0.3495457357426779,
+              "nonoverlapping_gross_spread": -0.03850113339304242
+            },
+            "equal": {
+              "observations": 2235,
+              "signal_dates": 293,
+              "rank_ic": -0.20732244892022142,
+              "gross_highest_score_minus_peers": -0.07158259188375624,
+              "nonoverlapping_windows": 5,
+              "nonoverlapping_rank_ic": -0.44750839139464327,
+              "nonoverlapping_gross_spread": -0.039829578619977976
+            }
+          }
+        }
+      }
+    }
+  },
+  "issuers_after_historical_identity_and_sic": 4658,
+  "excluded_issuers_during_construction": {
+    "no matched forward or momentum window": 982,
+    "incomplete factors on eligible dates": 2297,
+    "no eligible US GAAP filing": 4,
+    "SEC Company Facts entry lacks issuer facts": 1
+  },
+  "sources": {
+    "wiki_prices": "https://www.kaggle.com/datasets/marketneutral/quandl-wiki-prices-us-equites",
+    "wiki_documentation": "https://data.nasdaq.com/databases/WIKIP/documentation",
+    "recent_prices": "https://huggingface.co/datasets/weib08/Stocks-Daily-Price",
+    "split_events": "https://huggingface.co/datasets/defeatbeta/yahoo-finance-data",
+    "financials": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+    "ticker_identity": "https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets",
+    "industry": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets",
+    "calendar": "https://finance.yahoo.com/quote/MDT/history/"
+  },
+  "input_files": {
+    "prices": {
+      "path": "combined-train-prices.parquet",
+      "sha256": "d21677759cbd3ad291d171643fc368d089241b2a323025279c80ba7060568d31"
+    },
+    "facts": {
+      "path": "companyfacts.zip",
+      "sha256": "1e5b58a150a22b0d8055909bc70c9b337411a73a5431d909a3f4da7db3f18022"
+    },
+    "identity": {
+      "path": "historical-cik-links.json",
+      "sha256": "1faa1809d8928c4ea8f6b37d239ad8b6164f147e192bcffb9331ffcd5a95110d"
+    },
+    "industry": {
+      "path": "historical-sic.json",
+      "sha256": "cda1915d9ca23c5a6e22a658d6cbd188385b6ac63c45d6ce76b857e8be1101e5"
+    },
+    "calendar": {
+      "path": "price-MDT.json",
+      "sha256": "83558ca55e8db5dde78359e0696cf2893a11d52423813f2a1b35e14a6020688a"
+    }
+  },
+  "panel": {
+    "path": "训练结果-100万条.样本.parquet",
+    "sha256": "9969def52c53fcf5cdf76d6b7726935281243ec90ce71fa1c0efa2ec784a274a",
+    "dates": "days since 1970-01-01",
+    "phase_labels": {
+      "1": "train",
+      "2": "validation",
+      "3": "test"
+    }
+  },
+  "method": {
+    "signal": "US trading-day close with SEC filing and SIC observation strictly earlier; actual shares and nominal close",
+    "label": "dividend/split-adjusted next close to 63 trading sessions later; no synthetic labels",
+    "score": "industry/day percentile ranks; convex nonnegative simplex regression on future return rank, ridge 0.003 toward manual weights; equal date and cohort weighting",
+    "phase_selection": "training extended from 2022 through 2023 for complete-row coverage before fitting; 2024 onward held out",
+    "limitations": [
+      "historical price and SEC linkage coverage are selective and missing delisting returns can bias the panel",
+      "recent series reconstructs nominal closes from archived split events; cross-checked against WIKI and excludes flagged discrepancies",
+      "combined price data uses WIKI only for symbols absent from the cleaned recent feed; vendors are never spliced within one symbol",
+      "values repeat between filings and holding windows overlap; nonoverlap holdout also shown",
+      "reported revenue growth, not organic growth; coverage of taxes, EBITDA, and debt follows standard SEC tags",
+      "historically filed SIC and identity evidence may lag actual sector or share-class transitions",
+      "gross spread excludes trading costs, taxes, liquidity effects and portfolio compounding"
+    ]
+  }
+}

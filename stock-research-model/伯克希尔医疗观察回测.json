@@ -1,0 +1,334 @@
+{
+  "horizon_trading_sessions": 252,
+  "score_bonus": 0.05,
+  "rule": "Compare equal five-factor ranks with a fixed five-point bonus for a newly disclosed US share class.",
+  "production_status": "observational_only",
+  "method": [
+    "Use source dates strictly earlier than the signal. Quarter-end positions and subsequent amendments are not backfilled.",
+    "Apply bonus when the latest public report shows positive long shares after zero reported shares in the preceding verified quarter. If the data indicate confidential omissions in that quarter, a missing security does not count as zero.",
+    "Reconstruct the selected healthcare issuer universe and hold from the next regular close to the close 252 sessions later.",
+    "Select a fixed top fifth within each eligible industry cohort; weight selected stocks and cohorts equally in both arms.",
+    "Discard entire cohorts with missing endpoint returns. Apply the same round-trip cost to both portfolios.",
+    "Non-overlapping sample chosen chronologically without regard to the strategy or return; monthly windows overlap.",
+    "Separately count matched nonderivative Form 4/5 P and S disclosures in the prior 90 calendar days. Discard same-day filings and unresolved amendments. The trade diagnostic does not change the comparison."
+  ],
+  "limitations": [
+    "Positive disclosure is a holding observation, not a contemporaneous trade or identification of the investment decision maker. Security-class changes and other corporate actions may affect the reported positions.",
+    "CUSIP and CIK are manually mapped for verifiable candidate issuers only; other issuers have no overlay.",
+    "Results describe this small healthcare panel and its historically available data; no predictive weight is promoted."
+  ],
+  "coverage": {
+    "candidate_panel_rows": 5149,
+    "matched_cohorts": 422,
+    "skipped_cohorts": 195,
+    "flagged_issuer_months": 6,
+    "distinct_flagged_issuers": 2,
+    "distinct_flagged_disclosures": 2,
+    "filings_available_before_last_signal": 208
+  },
+  "monthly_overlapping": {
+    "windows": 166,
+    "changed_windows": 0,
+    "first_signal": "2011-02-01",
+    "last_signal": "2024-11-01",
+    "net_cost_sensitivity": {
+      "25": {
+        "equal_mean_net_return": 0.12854409022109908,
+        "shadow_mean_net_return": 0.12854409022109908,
+        "shadow_minus_equal_mean": 0.0,
+        "shadow_win_windows": 0,
+        "shadow_loss_windows": 0
+      },
+      "50": {
+        "equal_mean_net_return": 0.1257156589172868,
+        "shadow_mean_net_return": 0.1257156589172868,
+        "shadow_minus_equal_mean": 0.0,
+        "shadow_win_windows": 0,
+        "shadow_loss_windows": 0
+      },
+      "100": {
+        "equal_mean_net_return": 0.12005879630966218,
+        "shadow_mean_net_return": 0.12005879630966218,
+        "shadow_minus_equal_mean": 0.0,
+        "shadow_win_windows": 0,
+        "shadow_loss_windows": 0
+      }
+    }
+  },
+  "non_overlapping": {
+    "windows": 13,
+    "changed_windows": 0,
+    "first_signal": "2011-02-01",
+    "last_signal": "2024-01-02",
+    "net_cost_sensitivity": {
+      "25": {
+        "equal_mean_net_return": 0.042622120640222,
+        "shadow_mean_net_return": 0.042622120640222,
+        "shadow_minus_equal_mean": 0.0,
+        "shadow_win_windows": 0,
+        "shadow_loss_windows": 0
+      },
+      "50": {
+        "equal_mean_net_return": 0.04000903261856722,
+        "shadow_mean_net_return": 0.04000903261856722,
+        "shadow_minus_equal_mean": 0.0,
+        "shadow_win_windows": 0,
+        "shadow_loss_windows": 0
+      },
+      "100": {
+        "equal_mean_net_return": 0.03478285657525782,
+        "shadow_mean_net_return": 0.03478285657525782,
+        "shadow_minus_equal_mean": 0.0,
+        "shadow_win_windows": 0,
+        "shadow_loss_windows": 0
+      }
+    }
+  },
+  "reported_transactions": {
+    "archive_supplied": true,
+    "filing_lookback_calendar_days": 90,
+    "matching_issuer_months": 3,
+    "distinct_issuers": 1,
+    "distinct_reported_purchase_tuples": 0,
+    "distinct_reported_sale_tuples": 1,
+    "matches": [
+      {
+        "ticker": "DVA",
+        "cik": 927066,
+        "signal": "2020-10-01",
+        "recent": [
+          {
+            "code": "S",
+            "date": "2020-09-17",
+            "filed": "2020-09-21",
+            "shares": 2000000,
+            "security": "Common Stock",
+            "price": 88,
+            "form": "4",
+            "source": "https://www.sec.gov/Archives/edgar/data/1067983/000120919120051287/doc4.xml"
+          }
+        ]
+      },
+      {
+        "ticker": "DVA",
+        "cik": 927066,
+        "signal": "2020-11-02",
+        "recent": [
+          {
+            "code": "S",
+            "date": "2020-09-17",
+            "filed": "2020-09-21",
+            "shares": 2000000,
+            "security": "Common Stock",
+            "price": 88,
+            "form": "4",
+            "source": "https://www.sec.gov/Archives/edgar/data/1067983/000120919120051287/doc4.xml"
+          }
+        ]
+      },
+      {
+        "ticker": "DVA",
+        "cik": 927066,
+        "signal": "2020-12-01",
+        "recent": [
+          {
+            "code": "S",
+            "date": "2020-09-17",
+            "filed": "2020-09-21",
+            "shares": 2000000,
+            "security": "Common Stock",
+            "price": 88,
+            "form": "4",
+            "source": "https://www.sec.gov/Archives/edgar/data/1067983/000120919120051287/doc4.xml"
+          }
+        ]
+      }
+    ]
+  },
+  "identities": {
+    "200406": {
+      "ticker": "JNJ",
+      "cusip": "478160104",
+      "available_by": "2010-02-09",
+      "source": "https://www.sec.gov/Archives/edgar/data/200406/000009374810000028/johnjext09.txt"
+    },
+    "927066": {
+      "ticker": "DVA",
+      "cusip": "23918K108",
+      "available_by": "2010-05-04",
+      "source": "https://www.sec.gov/Archives/edgar/data/927066/000091957410003102/d1096664_13g.htm"
+    },
+    "1551152": {
+      "ticker": "ABBV",
+      "cusip": "00287Y109",
+      "available_by": "2018-12-31",
+      "source": "https://www.sec.gov/divisions/corpfin/cf-noaction/14a-8/2018/unitedchurchetal122118-14a8-incoming.pdf#page=17"
+    },
+    "14272": {
+      "ticker": "BMY",
+      "cusip": "110122108",
+      "available_by": "2010-08-31",
+      "source": "https://www.sec.gov/Archives/edgar/data/923202/000093247110002757/taxmanaged102.htm"
+    },
+    "78003": {
+      "ticker": "PFE",
+      "cusip": "717081103",
+      "available_by": "2019-03-31",
+      "source": "https://www.sec.gov/files/divisions/corpfin/cf-noaction/14a-8/2019/internationalbrotherhoodetal022819-14a8.pdf#page=22"
+    },
+    "875045": {
+      "ticker": "BIIB",
+      "cusip": "09062X103",
+      "available_by": "2019-02-08",
+      "source": "https://www.sec.gov/Archives/edgar/data/875045/000110465919006789/a19-4191_8sc13ga.htm"
+    },
+    "927653": {
+      "ticker": "MCK",
+      "cusip": "58155Q103",
+      "available_by": "2017-02-07",
+      "source": "https://www.sec.gov/Archives/edgar/data/927653/000008025517001072/mck13gadec16.txt"
+    },
+    "1932393": {
+      "ticker": "GEHC",
+      "cusip": "36266G107",
+      "available_by": "2024-02-09",
+      "source": "https://www.sec.gov/Archives/edgar/data/1422848/000142284824000041/SEC13G_Filing.htm"
+    }
+  },
+  "inputs": {
+    "训练结果-美股医疗一年期.样本.parquet": "d220457bc7e75a90ade5f83ba743c4bbc2f6d4cea5a894c555f4da5fe7b44d4d",
+    "伯克希尔13F.json": "a93e3a931797e18eefb28f39f668db187f958d55f3f673c86bf1f7cee1b64304",
+    "伯克希尔Form4.json": "3f782f8db7afd015ab01913e468482aa7615207a6b9f1cadd5e0ffb64fa4d67c"
+  },
+  "affected_windows": [
+    {
+      "signal": "2020-12-01",
+      "entry": "2020-12-02",
+      "exit": "2021-12-02",
+      "cohorts": 4,
+      "flags": [
+        {
+          "ticker": "ABBV",
+          "period_end": "2020-09-30",
+          "filed": "2020-11-16",
+          "shares": 21264316,
+          "source": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-20-012127-index.html"
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "equal_gross": 0.02926757995460437,
+      "shadow_gross": 0.02926757995460437
+    },
+    {
+      "signal": "2021-01-04",
+      "entry": "2021-01-05",
+      "exit": "2022-01-04",
+      "cohorts": 4,
+      "flags": [
+        {
+          "ticker": "ABBV",
+          "period_end": "2020-09-30",
+          "filed": "2020-11-16",
+          "shares": 21264316,
+          "source": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-20-012127-index.html"
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "equal_gross": -0.015348009712497446,
+      "shadow_gross": -0.015348009712497446
+    },
+    {
+      "signal": "2021-02-01",
+      "entry": "2021-02-02",
+      "exit": "2022-02-01",
+      "cohorts": 4,
+      "flags": [
+        {
+          "ticker": "ABBV",
+          "period_end": "2020-09-30",
+          "filed": "2020-11-16",
+          "shares": 21264316,
+          "source": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-20-012127-index.html"
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "equal_gross": -0.051816255339643166,
+      "shadow_gross": -0.051816255339643166
+    },
+    {
+      "signal": "2022-06-01",
+      "entry": "2022-06-02",
+      "exit": "2023-06-05",
+      "cohorts": 3,
+      "flags": [
+        {
+          "ticker": "MCK",
+          "period_end": "2022-03-31",
+          "filed": "2022-05-16",
+          "shares": 2921975,
+          "source": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-22-006442-index.html"
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "equal_gross": 0.12191093488931454,
+      "shadow_gross": 0.12191093488931454
+    },
+    {
+      "signal": "2022-07-01",
+      "entry": "2022-07-05",
+      "exit": "2023-07-06",
+      "cohorts": 3,
+      "flags": [
+        {
+          "ticker": "MCK",
+          "period_end": "2022-03-31",
+          "filed": "2022-05-16",
+          "shares": 2921975,
+          "source": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-22-006442-index.html"
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "equal_gross": 0.0785179237819507,
+      "shadow_gross": 0.0785179237819507
+    },
+    {
+      "signal": "2022-08-01",
+      "entry": "2022-08-02",
+      "exit": "2023-08-03",
+      "cohorts": 3,
+      "flags": [
+        {
+          "ticker": "MCK",
+          "period_end": "2022-03-31",
+          "filed": "2022-05-16",
+          "shares": 2921975,
+          "source": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-22-006442-index.html"
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "equal_gross": 0.12330062492442462,
+      "shadow_gross": 0.12330062492442462
+    }
+  ],
+  "non_overlapping_signal_dates": [
+    "2011-02-01",
+    "2012-03-01",
+    "2013-04-01",
+    "2014-04-01",
+    "2015-05-01",
+    "2016-06-01",
+    "2017-07-03",
+    "2018-08-01",
+    "2019-09-03",
+    "2020-10-01",
+    "2021-11-01",
+    "2022-12-01",
+    "2024-01-02"
+  ]
+}

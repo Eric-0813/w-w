@@ -1,0 +1,311 @@
+{
+  "model": "supplemental price, risk and liquidity ranking",
+  "research_only": true,
+  "holding_sessions": 63,
+  "phase_bounds": [
+    [
+      "train",
+      "2010-01-01",
+      "2023-12-31"
+    ],
+    [
+      "validation",
+      "2024-01-01",
+      "2024-06-30"
+    ],
+    [
+      "test",
+      "2024-07-01",
+      "2025-12-04"
+    ]
+  ],
+  "price_data_through": "2025-12-04",
+  "feature_sessions": {
+    "medium_momentum": [
+      84,
+      21
+    ],
+    "intermediate_momentum": [
+      52,
+      21
+    ],
+    "short_reversal": 21,
+    "low_volatility": 63,
+    "minimum_observed_one_day_returns": 55,
+    "liquidity": 21
+  },
+  "new_training_issuer_days": 5043851,
+  "observations": {
+    "train": {
+      "rows": 6092066,
+      "issuers": 3455
+    },
+    "validation": {
+      "rows": 148545,
+      "issuers": 2521
+    },
+    "test": {
+      "rows": 742248,
+      "issuers": 2654
+    }
+  },
+  "candidate_issuers": 4658,
+  "learned_weights": {
+    "medium_momentum": 0.13443778006282242,
+    "intermediate_momentum": 0.1484973418493366,
+    "short_reversal": 0.28299453575068934,
+    "low_volatility": 0.21473337523935887,
+    "liquidity": 0.21933696709779282
+  },
+  "assumed_round_trip_cost": 0.005,
+  "standalone_holdout": {
+    "validation": {
+      "fitted": {
+        "rows": 148545,
+        "dates": 60,
+        "rank_ic": 0.09469856834681659,
+        "gross_spread": 0.009205877636343346,
+        "cost_adjusted_spread": 0.004205877636343345,
+        "nonoverlap_windows": 1,
+        "nonoverlap_cost_adjusted_spread": 0.05634605804524357
+      },
+      "equal_price_factors": {
+        "rows": 148545,
+        "dates": 60,
+        "rank_ic": 0.10138972470777788,
+        "gross_spread": 0.01765083436922407,
+        "cost_adjusted_spread": 0.012650834369224068,
+        "nonoverlap_windows": 1,
+        "nonoverlap_cost_adjusted_spread": 0.05966042465149093
+      }
+    },
+    "test": {
+      "fitted": {
+        "rows": 742248,
+        "dates": 296,
+        "rank_ic": 0.06807141123568765,
+        "gross_spread": -0.01589611470453216,
+        "cost_adjusted_spread": -0.020896114704532162,
+        "nonoverlap_windows": 5,
+        "nonoverlap_cost_adjusted_spread": -0.034112544475236095
+      },
+      "equal_price_factors": {
+        "rows": 742248,
+        "dates": 296,
+        "rank_ic": 0.07004005784317861,
+        "gross_spread": -0.014418313197374669,
+        "cost_adjusted_spread": -0.019418313197374668,
+        "nonoverlap_windows": 5,
+        "nonoverlap_cost_adjusted_spread": -0.044616859482834864
+      }
+    }
+  },
+  "matched_holdout": {
+    "validation": {
+      "0.0": {
+        "rows": 31783,
+        "dates": 60,
+        "rank_ic": 0.0555132770019757,
+        "gross_spread": -0.010247559988937062,
+        "cost_adjusted_spread": -0.015247559988937062,
+        "nonoverlap_windows": 1,
+        "nonoverlap_cost_adjusted_spread": 0.0027489500732052648
+      },
+      "0.1": {
+        "rows": 31783,
+        "dates": 60,
+        "rank_ic": 0.0561696015895142,
+        "gross_spread": -0.009402985496519555,
+        "cost_adjusted_spread": -0.014402985496519555,
+        "nonoverlap_windows": 1,
+        "nonoverlap_cost_adjusted_spread": 0.031433585939969554
+      },
+      "0.2": {
+        "rows": 31783,
+        "dates": 60,
+        "rank_ic": 0.06473437516023893,
+        "gross_spread": -0.0042233168194000525,
+        "cost_adjusted_spread": -0.009223316819400054,
+        "nonoverlap_windows": 1,
+        "nonoverlap_cost_adjusted_spread": 0.028175924159666684
+      },
+      "0.3": {
+        "rows": 31783,
+        "dates": 60,
+        "rank_ic": 0.0759995342786515,
+        "gross_spread": 0.002458090270655061,
+        "cost_adjusted_spread": -0.0025419097293449392,
+        "nonoverlap_windows": 1,
+        "nonoverlap_cost_adjusted_spread": 0.044744800537930625
+      },
+      "0.5": {
+        "rows": 31783,
+        "dates": 60,
+        "rank_ic": 0.06511789584492211,
+        "gross_spread": 0.010636583229881279,
+        "cost_adjusted_spread": 0.005636583229881279,
+        "nonoverlap_windows": 1,
+        "nonoverlap_cost_adjusted_spread": 0.04644633361308642
+      },
+      "1.0": {
+        "rows": 31783,
+        "dates": 60,
+        "rank_ic": 0.047284113116653335,
+        "gross_spread": 0.01284545401739554,
+        "cost_adjusted_spread": 0.007845454017395542,
+        "nonoverlap_windows": 1,
+        "nonoverlap_cost_adjusted_spread": 0.02465611826857922
+      }
+    },
+    "chosen_price_weight": 1.0,
+    "test": {
+      "all": {
+        "incumbent": {
+          "rows": 148130,
+          "dates": 296,
+          "rank_ic": 0.07327691117629605,
+          "gross_spread": 0.03135595247336933,
+          "cost_adjusted_spread": 0.02635595247336933,
+          "nonoverlap_windows": 5,
+          "nonoverlap_cost_adjusted_spread": 0.02159302479339649
+        },
+        "validation_selected_blend": {
+          "rows": 148130,
+          "dates": 296,
+          "rank_ic": 0.027203957166818,
+          "gross_spread": -0.0007623569237530366,
+          "cost_adjusted_spread": -0.0057623569237530365,
+          "nonoverlap_windows": 5,
+          "nonoverlap_cost_adjusted_spread": -0.02090550171844058
+        },
+        "price_only": {
+          "rows": 148130,
+          "dates": 296,
+          "rank_ic": 0.027203957166818,
+          "gross_spread": -0.0007623569237530366,
+          "cost_adjusted_spread": -0.0057623569237530365,
+          "nonoverlap_windows": 5,
+          "nonoverlap_cost_adjusted_spread": -0.020905501718440578
+        }
+      },
+      "healthcare": {
+        "incumbent": {
+          "rows": 13198,
+          "dates": 296,
+          "rank_ic": 0.04610638833984423,
+          "gross_spread": 0.028411090331195977,
+          "cost_adjusted_spread": 0.023411090331195976,
+          "nonoverlap_windows": 5,
+          "nonoverlap_cost_adjusted_spread": 0.039162581378887715
+        },
+        "validation_selected_blend": {
+          "rows": 13198,
+          "dates": 296,
+          "rank_ic": 0.05068292779689839,
+          "gross_spread": 0.013412137863036256,
+          "cost_adjusted_spread": 0.008412137863036257,
+          "nonoverlap_windows": 5,
+          "nonoverlap_cost_adjusted_spread": -0.0005190613641428516
+        },
+        "price_only": {
+          "rows": 13198,
+          "dates": 296,
+          "rank_ic": 0.05068292779689838,
+          "gross_spread": 0.013412137863036256,
+          "cost_adjusted_spread": 0.008412137863036257,
+          "nonoverlap_windows": 5,
+          "nonoverlap_cost_adjusted_spread": -0.0005190613641428534
+        }
+      },
+      "telecom": {
+        "incumbent": {
+          "rows": 2235,
+          "dates": 293,
+          "rank_ic": -0.14777750690719973,
+          "gross_spread": -0.0635527477536894,
+          "cost_adjusted_spread": -0.0685527477536894,
+          "nonoverlap_windows": 5,
+          "nonoverlap_cost_adjusted_spread": -0.043501133393042415
+        },
+        "validation_selected_blend": {
+          "rows": 2235,
+          "dates": 293,
+          "rank_ic": -0.06814968308142369,
+          "gross_spread": -0.05787763067481517,
+          "cost_adjusted_spread": -0.06287763067481517,
+          "nonoverlap_windows": 5,
+          "nonoverlap_cost_adjusted_spread": -0.012960420916269741
+        },
+        "price_only": {
+          "rows": 2235,
+          "dates": 293,
+          "rank_ic": -0.0681496830814237,
+          "gross_spread": -0.05787763067481517,
+          "cost_adjusted_spread": -0.06287763067481517,
+          "nonoverlap_windows": 5,
+          "nonoverlap_cost_adjusted_spread": -0.012960420916269741
+        }
+      }
+    }
+  },
+  "sample": {
+    "file": "\u8bad\u7ec3\u7ed3\u679c-500\u4e07\u6761.\u6837\u672c.parquet",
+    "sha256": "e7ea98861b99b06b5dd7c8c307cfe0ba6bc72f90bad7ed30ba319862acaa1bb7",
+    "dates": "days since 1970-01-01"
+  },
+  "inputs": {
+    "prices": {
+      "file": "combined-train-prices.parquet",
+      "sha256": "d21677759cbd3ad291d171643fc368d089241b2a323025279c80ba7060568d31"
+    },
+    "identity": {
+      "file": "historical-cik-links.json",
+      "sha256": "1faa1809d8928c4ea8f6b37d239ad8b6164f147e192bcffb9331ffcd5a95110d"
+    },
+    "industry": {
+      "file": "historical-sic.json",
+      "sha256": "cda1915d9ca23c5a6e22a658d6cbd188385b6ac63c45d6ce76b857e8be1101e5"
+    },
+    "calendar": {
+      "file": "price-MDT.json",
+      "sha256": "83558ca55e8db5dde78359e0696cf2893a11d52423813f2a1b35e14a6020688a"
+    },
+    "incumbent_panel": {
+      "file": "\u8bad\u7ec3\u7ed3\u679c-100\u4e07\u6761.\u6837\u672c.parquet",
+      "sha256": "9969def52c53fcf5cdf76d6b7726935281243ec90ce71fa1c0efa2ec784a274a"
+    },
+    "incumbent_weights": {
+      "file": "\u8bad\u7ec3\u7ed3\u679c-100\u4e07\u6761.json",
+      "sha256": "4314bbafd863cd0cff3d7577215cd2d7ccca925763b4e2535daeabed6adb91ef"
+    }
+  },
+  "sources": {
+    "wiki_prices": "https://www.kaggle.com/datasets/marketneutral/quandl-wiki-prices-us-equites",
+    "wiki_documentation": "https://data.nasdaq.com/databases/WIKIP/documentation",
+    "recent_prices": "https://huggingface.co/datasets/weib08/Stocks-Daily-Price",
+    "split_events": "https://huggingface.co/datasets/defeatbeta/yahoo-finance-data",
+    "financials": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+    "ticker_identity": "https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets",
+    "industry": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets",
+    "calendar": "https://finance.yahoo.com/quote/MDT/history/"
+  },
+  "limitations": [
+    "Rows have observed price, volume and price labels, without mandatory financial factors.",
+    "Earlier identities are dated SEC reports; a price symbol is linked to a single issuer across the panel.",
+    "Missing terminal/delisting prices can remove observations, and corporate actions can remain imperfect.",
+    "Forward windows overlap; nonoverlapping results are reported separately.",
+    "Previously used chronological holdout is a comparison, not a fresh external validation set.",
+    "Cost is a flat illustrative assumption, not a portfolio simulation or a guarantee of execution."
+  ],
+  "minimum_new_training_issuer_days": 5000000,
+  "verification": {
+    "independent_sampled_price_labels": 61621,
+    "mismatches": 0,
+    "unique_issuer_days": true,
+    "phase_label_windows_disjoint": true
+  },
+  "deployment": {
+    "research_only": true,
+    "reason": "Validation-selected challenger underperformed incumbent net spread on the shared test and healthcare subset; neither passed telecom."
+  }
+}

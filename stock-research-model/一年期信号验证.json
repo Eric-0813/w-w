@@ -1,0 +1,3325 @@
+{
+  "horizon_sessions": 252,
+  "requested_last_close": "2026-12-07",
+  "last_calendar_date_used": "2026-12-07",
+  "inputs": {
+    "prices": {
+      "file": "combined-train-prices.parquet",
+      "sha256": "d21677759cbd3ad291d171643fc368d089241b2a323025279c80ba7060568d31"
+    },
+    "identity": {
+      "file": "historical-cik-links.json",
+      "sha256": "1faa1809d8928c4ea8f6b37d239ad8b6164f147e192bcffb9331ffcd5a95110d"
+    },
+    "archive": {
+      "file": "训练结果-100万条.样本.parquet",
+      "sha256": "9969def52c53fcf5cdf76d6b7726935281243ec90ce71fa1c0efa2ec784a274a"
+    },
+    "calendar": {
+      "file": "price-MDT.json",
+      "sha256": "83558ca55e8db5dde78359e0696cf2893a11d52423813f2a1b35e14a6020688a"
+    }
+  },
+  "sources": {
+    "wiki_prices": "https://www.kaggle.com/datasets/marketneutral/quandl-wiki-prices-us-equites",
+    "wiki_documentation": "https://data.nasdaq.com/databases/WIKIP/documentation",
+    "recent_prices": "https://huggingface.co/datasets/weib08/Stocks-Daily-Price",
+    "split_events": "https://huggingface.co/datasets/defeatbeta/yahoo-finance-data",
+    "financials": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+    "ticker_identity": "https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets",
+    "industry": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets",
+    "calendar": "https://finance.yahoo.com/quote/MDT/history/",
+    "yahoo_adjusted_close": "https://help.yahoo.com/kb/SLN28256.html",
+    "rolling_validation": "https://otexts.com/fpp3/tscv.html"
+  },
+  "method": [
+    "信号使用当时已披露股票因子。下一交易日复权收盘买入，之后第252个交易日复权收盘退出。",
+    "历史逐年前推只用测试日之前已完成的63个交易日标签重新拟合，检验同一权重方法能否外推一年。另列已冻结原权重的原时间留出段。",
+    "固定时间梯级的窗口持有日期不重叠。两段实验可能覆盖部分相同日期，不能相加充当独立窗口。",
+    "每个比较组要求至少三家公司，按归档历史SIC设组。先冻结完整可评分名单和各组选前20%，截止分数并列全部纳入，再匹配退出行情。",
+    "如任何一种前20%选择缺少退出价格，该同行组整组不计收益。两组都完整时可与有行情的同行等权比较，另有只使用所有同行完整的严格口径。",
+    "同一窗口等权平均所纳入同行组，跨窗口也等权。25/50/100基点分别为对一次持有往返交易的独立假设，未估算实际点差、交易冲击、税费或汇率。"
+  ],
+  "walk_forward_scheduled_windows": 10,
+  "walk_forward": {
+    "summary": {
+      "all": {
+        "complete_cohorts": {
+          "non_overlapping_windows": 10,
+          "windows_beating_equal_factor": 3,
+          "windows_beating_peer_after_50bps": 5,
+          "average_per_window": {
+            "fitted_gross": 0.13143914794835945,
+            "equal_factor_gross": 0.13080082592055292,
+            "equal_stock_peer_gross": 0.12733616259619537,
+            "fitted_rank_ic": 0.05430494987307816,
+            "fitted_minus_equal_factor_gross": 0.0006383220278065316,
+            "fitted_minus_peer_gross": 0.004102985352164079,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.12861055007848865,
+                "equal_factor_net": 0.1279738238557515,
+                "fitted_net_minus_equal_factor_net": 0.0006367262227371384,
+                "fitted_net_minus_peer_gross": 0.0012743874822932766
+              },
+              "50": {
+                "fitted_net": 0.12578195220861765,
+                "equal_factor_net": 0.12514682179095016,
+                "fitted_net_minus_equal_factor_net": 0.0006351304176674955,
+                "fitted_net_minus_peer_gross": -0.0015542103875777202
+              },
+              "100": {
+                "fitted_net": 0.12012475646887588,
+                "equal_factor_net": 0.11949281766134723,
+                "fitted_net_minus_equal_factor_net": 0.0006319388075286536,
+                "fitted_net_minus_peer_gross": -0.007211406127319492
+              }
+            }
+          }
+        },
+        "labeled_peers": {
+          "non_overlapping_windows": 10,
+          "windows_beating_equal_factor": 5,
+          "windows_beating_peer_after_50bps": 5,
+          "average_per_window": {
+            "fitted_gross": 0.129830516633975,
+            "equal_factor_gross": 0.12904691784170647,
+            "equal_stock_peer_gross": 0.1276433655450549,
+            "fitted_rank_ic": 0.04337084421633361,
+            "fitted_minus_equal_factor_gross": 0.000783598792268525,
+            "fitted_minus_peer_gross": 0.002187151088920092,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.1270059403423902,
+                "equal_factor_net": 0.1262243005471022,
+                "fitted_net_minus_equal_factor_net": 0.0007816397952880028,
+                "fitted_net_minus_peer_gross": -0.0006374252026646876
+              },
+              "50": {
+                "fitted_net": 0.12418136405080515,
+                "equal_factor_net": 0.12340168325249778,
+                "fitted_net_minus_equal_factor_net": 0.0007796807983073695,
+                "fitted_net_minus_peer_gross": -0.0034620014942497446
+              },
+              "100": {
+                "fitted_net": 0.11853221146763526,
+                "equal_factor_net": 0.11775644866328938,
+                "fitted_net_minus_equal_factor_net": 0.0007757628043458809,
+                "fitted_net_minus_peer_gross": -0.009111154077419636
+              }
+            }
+          }
+        }
+      },
+      "healthcare": {
+        "complete_cohorts": {
+          "non_overlapping_windows": 10,
+          "windows_beating_equal_factor": 3,
+          "windows_beating_peer_after_50bps": 6,
+          "average_per_window": {
+            "fitted_gross": 0.05571268354289975,
+            "equal_factor_gross": 0.07277865809787239,
+            "equal_stock_peer_gross": 0.05933197465805125,
+            "fitted_rank_ic": 0.11781135531135531,
+            "fitted_minus_equal_factor_gross": -0.017065974554972635,
+            "fitted_minus_peer_gross": -0.003619291115151496,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.05307340183404263,
+                "equal_factor_net": 0.07009671145262786,
+                "fitted_net_minus_equal_factor_net": -0.017023309618585225,
+                "fitted_net_minus_peer_gross": -0.006258572824008615
+              },
+              "50": {
+                "fitted_net": 0.05043412012518522,
+                "equal_factor_net": 0.06741476480738307,
+                "fitted_net_minus_equal_factor_net": -0.016980644682197843,
+                "fitted_net_minus_peer_gross": -0.008897854532866026
+              },
+              "100": {
+                "fitted_net": 0.045155556707470845,
+                "equal_factor_net": 0.0620508715168937,
+                "fitted_net_minus_equal_factor_net": -0.016895314809422857,
+                "fitted_net_minus_peer_gross": -0.014176417950580403
+              }
+            }
+          }
+        },
+        "labeled_peers": {
+          "non_overlapping_windows": 10,
+          "windows_beating_equal_factor": 4,
+          "windows_beating_peer_after_50bps": 5,
+          "average_per_window": {
+            "fitted_gross": 0.07612172233766906,
+            "equal_factor_gross": 0.08906460436408017,
+            "equal_stock_peer_gross": 0.09657167147166854,
+            "fitted_rank_ic": 0.08911387223887227,
+            "fitted_minus_equal_factor_gross": -0.012942882026411112,
+            "fitted_minus_peer_gross": -0.020449949133999473,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.07343141803182496,
+                "equal_factor_net": 0.08634194285316998,
+                "fitted_net_minus_equal_factor_net": -0.012910524821345026,
+                "fitted_net_minus_peer_gross": -0.023140253439843578
+              },
+              "50": {
+                "fitted_net": 0.0707411137259808,
+                "equal_factor_net": 0.08361928134225982,
+                "fitted_net_minus_equal_factor_net": -0.012878167616279024,
+                "fitted_net_minus_peer_gross": -0.025830557745687738
+              },
+              "100": {
+                "fitted_net": 0.06536050511429248,
+                "equal_factor_net": 0.07817395832043927,
+                "fitted_net_minus_equal_factor_net": -0.012813453206146797,
+                "fitted_net_minus_peer_gross": -0.031211166357376058
+              }
+            }
+          }
+        }
+      },
+      "telecom": {
+        "complete_cohorts": {
+          "non_overlapping_windows": 8,
+          "windows_beating_equal_factor": 1,
+          "windows_beating_peer_after_50bps": 1,
+          "average_per_window": {
+            "fitted_gross": -0.08413879415872833,
+            "equal_factor_gross": -0.06140495149054233,
+            "equal_stock_peer_gross": 0.061850074121874314,
+            "fitted_rank_ic": -0.2611607142857143,
+            "fitted_minus_equal_factor_gross": -0.022733842668185997,
+            "fitted_minus_peer_gross": -0.14598886828060265,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": -0.08642844717333154,
+                "equal_factor_net": -0.06375143911181591,
+                "fitted_net_minus_equal_factor_net": -0.022677008061515624,
+                "fitted_net_minus_peer_gross": -0.14827852129520586
+              },
+              "50": {
+                "fitted_net": -0.08871810018793469,
+                "equal_factor_net": -0.06609792673308967,
+                "fitted_net_minus_equal_factor_net": -0.022620173454845016,
+                "fitted_net_minus_peer_gross": -0.150568174309809
+              },
+              "100": {
+                "fitted_net": -0.09329740621714111,
+                "equal_factor_net": -0.07079090197563698,
+                "fitted_net_minus_equal_factor_net": -0.022506504241504133,
+                "fitted_net_minus_peer_gross": -0.15514748033901543
+              }
+            }
+          }
+        },
+        "labeled_peers": {
+          "non_overlapping_windows": 9,
+          "windows_beating_equal_factor": 1,
+          "windows_beating_peer_after_50bps": 1,
+          "average_per_window": {
+            "fitted_gross": -0.0627716247567714,
+            "equal_factor_gross": -0.04256376460727275,
+            "equal_stock_peer_gross": 0.08601796257623444,
+            "fitted_rank_ic": -0.32103174603174606,
+            "fitted_minus_equal_factor_gross": -0.020207860149498644,
+            "fitted_minus_peer_gross": -0.14878958733300585,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": -0.06511469569487938,
+                "equal_factor_net": -0.0449573551957545,
+                "fitted_net_minus_equal_factor_net": -0.020157340499124876,
+                "fitted_net_minus_peer_gross": -0.15113265827111383
+              },
+              "50": {
+                "fitted_net": -0.06745776663298753,
+                "equal_factor_net": -0.047350945784236376,
+                "fitted_net_minus_equal_factor_net": -0.02010682084875115,
+                "fitted_net_minus_peer_gross": -0.15347572920922198
+              },
+              "100": {
+                "fitted_net": -0.0721439085092036,
+                "equal_factor_net": -0.052138126961200015,
+                "fitted_net_minus_equal_factor_net": -0.020005781548003587,
+                "fitted_net_minus_peer_gross": -0.15816187108543805
+              }
+            }
+          }
+        }
+      }
+    },
+    "windows": [
+      {
+        "signal": "2015-01-02",
+        "entry": "2015-01-05",
+        "exit": "2016-01-05",
+        "training_rows": 262623,
+        "last_training_label_end": "2014-12-31",
+        "weights": {
+          "cash_quality": 0.11344239612737539,
+          "valuation": 0.27411198537233733,
+          "growth": 0.23918218736682503,
+          "leverage": 0.16705199088531755,
+          "momentum": 0.20621144024814472
+        },
+        "unavailable_outcomes": {
+          "买入或卖出日缺少可用复权收盘": 12,
+          "持有期公司行动口径待核": 2
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 33,
+            "included_cohorts": 30,
+            "labeled_candidates": 297,
+            "candidate_rows": 311,
+            "complete_cohorts": {
+              "fitted_gross": -0.011513699582012185,
+              "equal_factor_gross": 0.00995263113365189,
+              "equal_stock_peer_gross": -0.05787324380384517,
+              "fitted_rank_ic": 0.18188281472780526,
+              "fitted_minus_equal_factor_gross": -0.021466330715664075,
+              "fitted_minus_peer_gross": 0.046359544221832985,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.013984915333057124,
+                  "equal_factor_net": 0.007427749555817931,
+                  "fitted_net_minus_equal_factor_net": -0.021412664888875055,
+                  "fitted_net_minus_peer_gross": 0.043888328470788045
+                },
+                "50": {
+                  "fitted_net": -0.016456131084102155,
+                  "equal_factor_net": 0.0049028679779836715,
+                  "fitted_net_minus_equal_factor_net": -0.021358999062085826,
+                  "fitted_net_minus_peer_gross": 0.041417112719743014
+                },
+                "100": {
+                  "fitted_net": -0.021398562586192105,
+                  "equal_factor_net": -0.000146895177684514,
+                  "fitted_net_minus_equal_factor_net": -0.02125166740850759,
+                  "fitted_net_minus_peer_gross": 0.036474681217653064
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.02297609087201435,
+              "equal_factor_gross": -9.192305621177713e-05,
+              "equal_stock_peer_gross": -0.052143297607146345,
+              "fitted_rank_ic": 0.20616712885086827,
+              "fitted_minus_equal_factor_gross": -0.022884167815802575,
+              "fitted_minus_peer_gross": 0.029167206735131995,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.025418650644834284,
+                  "equal_factor_net": -0.002591693248571114,
+                  "fitted_net_minus_equal_factor_net": -0.02282695739626317,
+                  "fitted_net_minus_peer_gross": 0.02672464696231206
+                },
+                "50": {
+                  "fitted_net": -0.027861210417654325,
+                  "equal_factor_net": -0.005091463440930699,
+                  "fitted_net_minus_equal_factor_net": -0.022769746976723626,
+                  "fitted_net_minus_peer_gross": 0.02428208718949202
+                },
+                "100": {
+                  "fitted_net": -0.032746329963294185,
+                  "equal_factor_net": -0.010091003825649647,
+                  "fitted_net_minus_equal_factor_net": -0.022655326137644538,
+                  "fitted_net_minus_peer_gross": 0.01939696764385216
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 3,
+            "included_cohorts": 3,
+            "labeled_candidates": 31,
+            "candidate_rows": 31,
+            "complete_cohorts": {
+              "fitted_gross": 0.1655810629432716,
+              "equal_factor_gross": 0.1655810629432716,
+              "equal_stock_peer_gross": 0.0531633249665579,
+              "fitted_rank_ic": 0.1287712287712288,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": 0.1124177379767137,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.16266711028591363,
+                  "equal_factor_net": 0.16266711028591363,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.10950378531935573
+                },
+                "50": {
+                  "fitted_net": 0.15975315762855535,
+                  "equal_factor_net": 0.15975315762855535,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.10658983266199745
+                },
+                "100": {
+                  "fitted_net": 0.15392525231383902,
+                  "equal_factor_net": 0.15392525231383902,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.10076192734728112
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.1655810629432716,
+              "equal_factor_gross": 0.1655810629432716,
+              "equal_stock_peer_gross": 0.0531633249665579,
+              "fitted_rank_ic": 0.1287712287712288,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": 0.1124177379767137,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.16266711028591363,
+                  "equal_factor_net": 0.16266711028591363,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.10950378531935573
+                },
+                "50": {
+                  "fitted_net": 0.15975315762855535,
+                  "equal_factor_net": 0.15975315762855535,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.10658983266199745
+                },
+                "100": {
+                  "fitted_net": 0.15392525231383902,
+                  "equal_factor_net": 0.15392525231383902,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.10076192734728112
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 2,
+            "included_cohorts": 1,
+            "labeled_candidates": 9,
+            "candidate_rows": 10,
+            "complete_cohorts": {
+              "fitted_gross": 0.15147122427848525,
+              "equal_factor_gross": 0.029687896577385575,
+              "equal_stock_peer_gross": 0.028088250960126477,
+              "fitted_rank_ic": -0.03571428571428572,
+              "fitted_minus_equal_factor_gross": 0.12178332770109968,
+              "fitted_minus_peer_gross": 0.12338297331835878,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.14859254621778906,
+                  "equal_factor_net": 0.027113676835942346,
+                  "fitted_net_minus_equal_factor_net": 0.12147886938184671,
+                  "fitted_net_minus_peer_gross": 0.12050429525766258
+                },
+                "50": {
+                  "fitted_net": 0.14571386815709286,
+                  "equal_factor_net": 0.024539457094498784,
+                  "fitted_net_minus_equal_factor_net": 0.12117441106259408,
+                  "fitted_net_minus_peer_gross": 0.11762561719696639
+                },
+                "100": {
+                  "fitted_net": 0.13995651203570048,
+                  "equal_factor_net": 0.019391017611611883,
+                  "fitted_net_minus_equal_factor_net": 0.12056549442408859,
+                  "fitted_net_minus_peer_gross": 0.111868261075574
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.15147122427848525,
+              "equal_factor_gross": 0.029687896577385575,
+              "equal_stock_peer_gross": 0.028088250960126477,
+              "fitted_rank_ic": -0.03571428571428572,
+              "fitted_minus_equal_factor_gross": 0.12178332770109968,
+              "fitted_minus_peer_gross": 0.12338297331835878,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.14859254621778906,
+                  "equal_factor_net": 0.027113676835942346,
+                  "fitted_net_minus_equal_factor_net": 0.12147886938184671,
+                  "fitted_net_minus_peer_gross": 0.12050429525766258
+                },
+                "50": {
+                  "fitted_net": 0.14571386815709286,
+                  "equal_factor_net": 0.024539457094498784,
+                  "fitted_net_minus_equal_factor_net": 0.12117441106259408,
+                  "fitted_net_minus_peer_gross": 0.11762561719696639
+                },
+                "100": {
+                  "fitted_net": 0.13995651203570048,
+                  "equal_factor_net": 0.019391017611611883,
+                  "fitted_net_minus_equal_factor_net": 0.12056549442408859,
+                  "fitted_net_minus_peer_gross": 0.111868261075574
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "signal": "2016-01-05",
+        "entry": "2016-01-06",
+        "exit": "2017-01-05",
+        "training_rows": 340693,
+        "last_training_label_end": "2016-01-04",
+        "weights": {
+          "cash_quality": 0.10674216216482696,
+          "valuation": 0.2569560900135521,
+          "growth": 0.24764842850372465,
+          "leverage": 0.18779963063145994,
+          "momentum": 0.20085368868643647
+        },
+        "unavailable_outcomes": {
+          "买入或卖出日缺少可用复权收盘": 11,
+          "持有期公司行动口径待核": 4
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 28,
+            "included_cohorts": 26,
+            "labeled_candidates": 248,
+            "candidate_rows": 263,
+            "complete_cohorts": {
+              "fitted_gross": 0.21909540210112013,
+              "equal_factor_gross": 0.22660559629791924,
+              "equal_stock_peer_gross": 0.2919871289863271,
+              "fitted_rank_ic": -0.006801325609375137,
+              "fitted_minus_equal_factor_gross": -0.007510194196799103,
+              "fitted_minus_peer_gross": -0.07289172688520698,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.21604766359586747,
+                  "equal_factor_net": 0.22353908230717456,
+                  "fitted_net_minus_equal_factor_net": -0.007491418711307096,
+                  "fitted_net_minus_peer_gross": -0.07593946539045965
+                },
+                "50": {
+                  "fitted_net": 0.21299992509061472,
+                  "equal_factor_net": 0.2204725683164297,
+                  "fitted_net_minus_equal_factor_net": -0.007472643225814979,
+                  "fitted_net_minus_peer_gross": -0.0789872038957124
+                },
+                "100": {
+                  "fitted_net": 0.206904448080109,
+                  "equal_factor_net": 0.21433954033493996,
+                  "fitted_net_minus_equal_factor_net": -0.007435092254830966,
+                  "fitted_net_minus_peer_gross": -0.08508268090621812
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.2052718528921892,
+              "equal_factor_gross": 0.21970328178628235,
+              "equal_stock_peer_gross": 0.2762292765674008,
+              "fitted_rank_ic": -0.12907089440386704,
+              "fitted_minus_equal_factor_gross": -0.014431428894093157,
+              "fitted_minus_peer_gross": -0.07095742367521163,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.20225867325995872,
+                  "equal_factor_net": 0.21665402358181662,
+                  "fitted_net_minus_equal_factor_net": -0.014395350321857903,
+                  "fitted_net_minus_peer_gross": -0.0739706033074421
+                },
+                "50": {
+                  "fitted_net": 0.19924549362772814,
+                  "equal_factor_net": 0.21360476537735096,
+                  "fitted_net_minus_equal_factor_net": -0.014359271749622815,
+                  "fitted_net_minus_peer_gross": -0.07698378293967267
+                },
+                "100": {
+                  "fitted_net": 0.1932191343632672,
+                  "equal_factor_net": 0.2075062489684194,
+                  "fitted_net_minus_equal_factor_net": -0.014287114605152196,
+                  "fitted_net_minus_peer_gross": -0.08301014220413361
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 3,
+            "included_cohorts": 2,
+            "labeled_candidates": 22,
+            "candidate_rows": 25,
+            "complete_cohorts": {
+              "fitted_gross": -0.08650545827829315,
+              "equal_factor_gross": -0.08650545827829315,
+              "equal_stock_peer_gross": -0.1387026914539652,
+              "fitted_rank_ic": -0.32121212121212117,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": 0.05219723317567204,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.08878919463259738,
+                  "equal_factor_net": -0.08878919463259738,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.04991349682136781
+                },
+                "50": {
+                  "fitted_net": -0.09107293098690172,
+                  "equal_factor_net": -0.09107293098690172,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.047629760467063464
+                },
+                "100": {
+                  "fitted_net": -0.09564040369551019,
+                  "equal_factor_net": -0.09564040369551019,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.043062287758455
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.012490853514961653,
+              "equal_factor_gross": 0.013455448091886368,
+              "equal_stock_peer_gross": 0.06654637781850573,
+              "fitted_rank_ic": -0.30346320346320343,
+              "fitted_minus_equal_factor_gross": -0.02594630160684802,
+              "fitted_minus_peer_gross": -0.07903723133346738,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.014959626381174207,
+                  "equal_factor_net": 0.010921809471656552,
+                  "fitted_net_minus_equal_factor_net": -0.02588143585283076,
+                  "fitted_net_minus_peer_gross": -0.08150600419967993
+                },
+                "50": {
+                  "fitted_net": -0.017428399247386928,
+                  "equal_factor_net": 0.008388170851426846,
+                  "fitted_net_minus_equal_factor_net": -0.025816570098813774,
+                  "fitted_net_minus_peer_gross": -0.08397477706589265
+                },
+                "100": {
+                  "fitted_net": -0.022365944979812147,
+                  "equal_factor_net": 0.0033208936109674347,
+                  "fitted_net_minus_equal_factor_net": -0.02568683859077958,
+                  "fitted_net_minus_peer_gross": -0.08891232279831787
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 1,
+            "included_cohorts": 1,
+            "labeled_candidates": 5,
+            "candidate_rows": 7,
+            "complete_cohorts": null,
+            "labeled_peers": {
+              "fitted_gross": 0.10816573045888389,
+              "equal_factor_gross": 0.10816573045888389,
+              "equal_stock_peer_gross": 0.27936107021111534,
+              "fitted_rank_ic": -0.7999999999999999,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.17119533975223145,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.10539531613273678,
+                  "equal_factor_net": 0.10539531613273678,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.17396575407837855
+                },
+                "50": {
+                  "fitted_net": 0.10262490180658945,
+                  "equal_factor_net": 0.10262490180658945,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.17673616840452588
+                },
+                "100": {
+                  "fitted_net": 0.09708407315429501,
+                  "equal_factor_net": 0.09708407315429501,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.18227699705682032
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "signal": "2017-01-05",
+        "entry": "2017-01-06",
+        "exit": "2018-01-08",
+        "training_rows": 405768,
+        "last_training_label_end": "2017-01-04",
+        "weights": {
+          "cash_quality": 0.11116958608071303,
+          "valuation": 0.2618208312844543,
+          "growth": 0.23993862499334373,
+          "leverage": 0.2041453812891379,
+          "momentum": 0.18292557635235096
+        },
+        "unavailable_outcomes": {
+          "买入或卖出日缺少可用复权收盘": 7,
+          "持有期公司行动口径待核": 1
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 29,
+            "included_cohorts": 25,
+            "labeled_candidates": 231,
+            "candidate_rows": 239,
+            "complete_cohorts": {
+              "fitted_gross": 0.23238090886429966,
+              "equal_factor_gross": 0.23376430410248666,
+              "equal_stock_peer_gross": 0.20478548768932783,
+              "fitted_rank_ic": 0.13870951054940445,
+              "fitted_minus_equal_factor_gross": -0.0013833952381870074,
+              "fitted_minus_peer_gross": 0.027595421174971824,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.22929995659213898,
+                  "equal_factor_net": 0.2306798933422305,
+                  "fitted_net_minus_equal_factor_net": -0.001379936750091515,
+                  "fitted_net_minus_peer_gross": 0.024514468902811143
+                },
+                "50": {
+                  "fitted_net": 0.2262190043199781,
+                  "equal_factor_net": 0.22759548258197415,
+                  "fitted_net_minus_equal_factor_net": -0.0013764782619960503,
+                  "fitted_net_minus_peer_gross": 0.021433516630650268
+                },
+                "100": {
+                  "fitted_net": 0.22005709977565657,
+                  "equal_factor_net": 0.2214266610614617,
+                  "fitted_net_minus_equal_factor_net": -0.001369561285805121,
+                  "fitted_net_minus_peer_gross": 0.01527161208632874
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.2205347668690147,
+              "equal_factor_gross": 0.21321377060075075,
+              "equal_stock_peer_gross": 0.19225135314267772,
+              "fitted_rank_ic": 0.11832050013969521,
+              "fitted_minus_equal_factor_gross": 0.007320996268263935,
+              "fitted_minus_peer_gross": 0.02828341372633697,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.21748342995184222,
+                  "equal_factor_net": 0.21018073617424915,
+                  "fitted_net_minus_equal_factor_net": 0.007302693777593072,
+                  "fitted_net_minus_peer_gross": 0.025232076809164505
+                },
+                "50": {
+                  "fitted_net": 0.2144320930346697,
+                  "equal_factor_net": 0.207147701747747,
+                  "fitted_net_minus_equal_factor_net": 0.007284391286922709,
+                  "fitted_net_minus_peer_gross": 0.022180739891991985
+                },
+                "100": {
+                  "fitted_net": 0.20832941920032466,
+                  "equal_factor_net": 0.20108163289474335,
+                  "fitted_net_minus_equal_factor_net": 0.007247786305581316,
+                  "fitted_net_minus_peer_gross": 0.016078066057646945
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 3,
+            "included_cohorts": 3,
+            "labeled_candidates": 27,
+            "candidate_rows": 27,
+            "complete_cohorts": {
+              "fitted_gross": 0.0506935485251096,
+              "equal_factor_gross": 0.0442879176467653,
+              "equal_stock_peer_gross": 0.17177400945525081,
+              "fitted_rank_ic": -0.2919191919191919,
+              "fitted_minus_equal_factor_gross": 0.0064056308783443025,
+              "fitted_minus_peer_gross": -0.12108046093014121,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.04806681465379703,
+                  "equal_factor_net": 0.04167719785264845,
+                  "fitted_net_minus_equal_factor_net": 0.006389616801148579,
+                  "fitted_net_minus_peer_gross": -0.12370719480145378
+                },
+                "50": {
+                  "fitted_net": 0.04544008078248418,
+                  "equal_factor_net": 0.03906647805853147,
+                  "fitted_net_minus_equal_factor_net": 0.006373602723952709,
+                  "fitted_net_minus_peer_gross": -0.12633392867276663
+                },
+                "100": {
+                  "fitted_net": 0.04018661303985849,
+                  "equal_factor_net": 0.03384503847029752,
+                  "fitted_net_minus_equal_factor_net": 0.00634157456956097,
+                  "fitted_net_minus_peer_gross": -0.13158739641539233
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.0506935485251096,
+              "equal_factor_gross": 0.0442879176467653,
+              "equal_stock_peer_gross": 0.17177400945525081,
+              "fitted_rank_ic": -0.2919191919191919,
+              "fitted_minus_equal_factor_gross": 0.0064056308783443025,
+              "fitted_minus_peer_gross": -0.12108046093014121,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.04806681465379703,
+                  "equal_factor_net": 0.04167719785264845,
+                  "fitted_net_minus_equal_factor_net": 0.006389616801148579,
+                  "fitted_net_minus_peer_gross": -0.12370719480145378
+                },
+                "50": {
+                  "fitted_net": 0.04544008078248418,
+                  "equal_factor_net": 0.03906647805853147,
+                  "fitted_net_minus_equal_factor_net": 0.006373602723952709,
+                  "fitted_net_minus_peer_gross": -0.12633392867276663
+                },
+                "100": {
+                  "fitted_net": 0.04018661303985849,
+                  "equal_factor_net": 0.03384503847029752,
+                  "fitted_net_minus_equal_factor_net": 0.00634157456956097,
+                  "fitted_net_minus_peer_gross": -0.13158739641539233
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 2,
+            "included_cohorts": 2,
+            "labeled_candidates": 8,
+            "candidate_rows": 8,
+            "complete_cohorts": {
+              "fitted_gross": -0.022711904961824736,
+              "equal_factor_gross": -0.022711904961824736,
+              "equal_stock_peer_gross": -0.01863108920148904,
+              "fitted_rank_ic": -0.1,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.004080815760335695,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.025155125199420092,
+                  "equal_factor_net": -0.025155125199420092,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.006524035997931051
+                },
+                "50": {
+                  "fitted_net": -0.02759834543701567,
+                  "equal_factor_net": -0.02759834543701567,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.00896725623552663
+                },
+                "100": {
+                  "fitted_net": -0.03248478591220649,
+                  "equal_factor_net": -0.03248478591220649,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.013853696710717452
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.022711904961824736,
+              "equal_factor_gross": -0.022711904961824736,
+              "equal_stock_peer_gross": -0.01863108920148904,
+              "fitted_rank_ic": -0.1,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.004080815760335695,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.025155125199420092,
+                  "equal_factor_net": -0.025155125199420092,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.006524035997931051
+                },
+                "50": {
+                  "fitted_net": -0.02759834543701567,
+                  "equal_factor_net": -0.02759834543701567,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.00896725623552663
+                },
+                "100": {
+                  "fitted_net": -0.03248478591220649,
+                  "equal_factor_net": -0.03248478591220649,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.013853696710717452
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "signal": "2018-01-08",
+        "entry": "2018-01-09",
+        "exit": "2019-01-10",
+        "training_rows": 471071,
+        "last_training_label_end": "2018-01-05",
+        "weights": {
+          "cash_quality": 0.1066336555056647,
+          "valuation": 0.2542323879020262,
+          "growth": 0.2442534785662055,
+          "leverage": 0.20766679411801436,
+          "momentum": 0.18721368390808926
+        },
+        "unavailable_outcomes": {
+          "持有期公司行动口径待核": 1
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 23,
+            "included_cohorts": 23,
+            "labeled_candidates": 192,
+            "candidate_rows": 193,
+            "complete_cohorts": {
+              "fitted_gross": -0.09454203258416202,
+              "equal_factor_gross": -0.0965231652517906,
+              "equal_stock_peer_gross": -0.0719268578618139,
+              "fitted_rank_ic": 0.03828751126598017,
+              "fitted_minus_equal_factor_gross": 0.001981132667628574,
+              "fitted_minus_peer_gross": -0.022615174722348128,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.09680567750270164,
+                  "equal_factor_net": -0.09878185733866107,
+                  "fitted_net_minus_equal_factor_net": 0.001976179835959435,
+                  "fitted_net_minus_peer_gross": -0.024878819640887742
+                },
+                "50": {
+                  "fitted_net": -0.09906932242124122,
+                  "equal_factor_net": -0.10104054942553164,
+                  "fitted_net_minus_equal_factor_net": 0.001971227004290421,
+                  "fitted_net_minus_peer_gross": -0.02714246455942733
+                },
+                "100": {
+                  "fitted_net": -0.1035966122583204,
+                  "equal_factor_net": -0.10555793359927268,
+                  "fitted_net_minus_equal_factor_net": 0.0019613213409522823,
+                  "fitted_net_minus_peer_gross": -0.0316697543965065
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.09921717196047233,
+              "equal_factor_gross": -0.10111216842516053,
+              "equal_stock_peer_gross": -0.07521042457745424,
+              "fitted_rank_ic": 0.03838811963525922,
+              "fitted_minus_equal_factor_gross": 0.0018949964646882006,
+              "fitted_minus_peer_gross": -0.0240067473830181,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.10146912903057104,
+                  "equal_factor_net": -0.10335938800409761,
+                  "fitted_net_minus_equal_factor_net": 0.0018902589735265707,
+                  "fitted_net_minus_peer_gross": -0.026258704453116802
+                },
+                "50": {
+                  "fitted_net": -0.10372108610066999,
+                  "equal_factor_net": -0.10560660758303475,
+                  "fitted_net_minus_equal_factor_net": 0.0018855214823647604,
+                  "fitted_net_minus_peer_gross": -0.028510661523215755
+                },
+                "100": {
+                  "fitted_net": -0.10822500024086756,
+                  "equal_factor_net": -0.11010104674090893,
+                  "fitted_net_minus_equal_factor_net": 0.0018760465000413618,
+                  "fitted_net_minus_peer_gross": -0.03301457566341333
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 3,
+            "included_cohorts": 3,
+            "labeled_candidates": 19,
+            "candidate_rows": 19,
+            "complete_cohorts": {
+              "fitted_gross": -0.1763766601853367,
+              "equal_factor_gross": -0.031052296154214693,
+              "equal_stock_peer_gross": 0.017153909276245567,
+              "fitted_rank_ic": -0.04761904761904767,
+              "fitted_minus_equal_factor_gross": -0.145324364031122,
+              "fitted_minus_peer_gross": -0.19353056946158229,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.17843571853487328,
+                  "equal_factor_net": -0.03347466541382904,
+                  "fitted_net_minus_equal_factor_net": -0.14496105312104424,
+                  "fitted_net_minus_peer_gross": -0.19558962781111885
+                },
+                "50": {
+                  "fitted_net": -0.18049477688441007,
+                  "equal_factor_net": -0.03589703467344363,
+                  "fitted_net_minus_equal_factor_net": -0.14459774221096644,
+                  "fitted_net_minus_peer_gross": -0.19764868616065565
+                },
+                "100": {
+                  "fitted_net": -0.18461289358348332,
+                  "equal_factor_net": -0.04074177319267258,
+                  "fitted_net_minus_equal_factor_net": -0.14387112039081074,
+                  "fitted_net_minus_peer_gross": -0.2017668028597289
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.1763766601853367,
+              "equal_factor_gross": -0.031052296154214693,
+              "equal_stock_peer_gross": 0.017153909276245567,
+              "fitted_rank_ic": -0.04761904761904767,
+              "fitted_minus_equal_factor_gross": -0.145324364031122,
+              "fitted_minus_peer_gross": -0.19353056946158229,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.17843571853487328,
+                  "equal_factor_net": -0.03347466541382904,
+                  "fitted_net_minus_equal_factor_net": -0.14496105312104424,
+                  "fitted_net_minus_peer_gross": -0.19558962781111885
+                },
+                "50": {
+                  "fitted_net": -0.18049477688441007,
+                  "equal_factor_net": -0.03589703467344363,
+                  "fitted_net_minus_equal_factor_net": -0.14459774221096644,
+                  "fitted_net_minus_peer_gross": -0.19764868616065565
+                },
+                "100": {
+                  "fitted_net": -0.18461289358348332,
+                  "equal_factor_net": -0.04074177319267258,
+                  "fitted_net_minus_equal_factor_net": -0.14387112039081074,
+                  "fitted_net_minus_peer_gross": -0.2017668028597289
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 1,
+            "included_cohorts": 1,
+            "labeled_candidates": 3,
+            "candidate_rows": 3,
+            "complete_cohorts": {
+              "fitted_gross": 0.1865333532816913,
+              "equal_factor_gross": 0.1865333532816913,
+              "equal_stock_peer_gross": 0.38944847379711706,
+              "fitted_rank_ic": -1.0,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.20291512051542576,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.18356701989848712,
+                  "equal_factor_net": 0.18356701989848712,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.20588145389862994
+                },
+                "50": {
+                  "fitted_net": 0.18060068651528294,
+                  "equal_factor_net": 0.18060068651528294,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.20884778728183412
+                },
+                "100": {
+                  "fitted_net": 0.17466801974887436,
+                  "equal_factor_net": 0.17466801974887436,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.2147804540482427
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.1865333532816913,
+              "equal_factor_gross": 0.1865333532816913,
+              "equal_stock_peer_gross": 0.38944847379711706,
+              "fitted_rank_ic": -1.0,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.20291512051542576,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.18356701989848712,
+                  "equal_factor_net": 0.18356701989848712,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.20588145389862994
+                },
+                "50": {
+                  "fitted_net": 0.18060068651528294,
+                  "equal_factor_net": 0.18060068651528294,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.20884778728183412
+                },
+                "100": {
+                  "fitted_net": 0.17466801974887436,
+                  "equal_factor_net": 0.17466801974887436,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.2147804540482427
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "signal": "2019-01-10",
+        "entry": "2019-01-11",
+        "exit": "2020-01-13",
+        "training_rows": 527493,
+        "last_training_label_end": "2019-01-09",
+        "weights": {
+          "cash_quality": 0.1212508105995233,
+          "valuation": 0.2397964650030182,
+          "growth": 0.2442753407953966,
+          "leverage": 0.22343036888732676,
+          "momentum": 0.1712470147147352
+        },
+        "unavailable_outcomes": {
+          "买入或卖出日缺少可用复权收盘": 1
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 16,
+            "included_cohorts": 15,
+            "labeled_candidates": 97,
+            "candidate_rows": 98,
+            "complete_cohorts": {
+              "fitted_gross": 0.22333940647889108,
+              "equal_factor_gross": 0.2006380381623583,
+              "equal_stock_peer_gross": 0.2008361556611602,
+              "fitted_rank_ic": 0.148964368964369,
+              "fitted_minus_equal_factor_gross": 0.022701368316532772,
+              "fitted_minus_peer_gross": 0.022503250817730885,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.22028105796269393,
+                  "equal_factor_net": 0.19763644306695238,
+                  "fitted_net_minus_equal_factor_net": 0.022644614895741544,
+                  "fitted_net_minus_peer_gross": 0.01944490230153373
+                },
+                "50": {
+                  "fitted_net": 0.2172227094464967,
+                  "equal_factor_net": 0.1946348479715465,
+                  "fitted_net_minus_equal_factor_net": 0.022587861474950177,
+                  "fitted_net_minus_peer_gross": 0.01638655378533649
+                },
+                "100": {
+                  "fitted_net": 0.2111060124141022,
+                  "equal_factor_net": 0.18863165778073476,
+                  "fitted_net_minus_equal_factor_net": 0.022474354633367444,
+                  "fitted_net_minus_peer_gross": 0.010269856752942008
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.22333940647889108,
+              "equal_factor_gross": 0.2006380381623583,
+              "equal_stock_peer_gross": 0.2008361556611602,
+              "fitted_rank_ic": 0.148964368964369,
+              "fitted_minus_equal_factor_gross": 0.022701368316532772,
+              "fitted_minus_peer_gross": 0.022503250817730885,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.22028105796269393,
+                  "equal_factor_net": 0.19763644306695238,
+                  "fitted_net_minus_equal_factor_net": 0.022644614895741544,
+                  "fitted_net_minus_peer_gross": 0.01944490230153373
+                },
+                "50": {
+                  "fitted_net": 0.2172227094464967,
+                  "equal_factor_net": 0.1946348479715465,
+                  "fitted_net_minus_equal_factor_net": 0.022587861474950177,
+                  "fitted_net_minus_peer_gross": 0.01638655378533649
+                },
+                "100": {
+                  "fitted_net": 0.2111060124141022,
+                  "equal_factor_net": 0.18863165778073476,
+                  "fitted_net_minus_equal_factor_net": 0.022474354633367444,
+                  "fitted_net_minus_peer_gross": 0.010269856752942008
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 1,
+            "included_cohorts": 1,
+            "labeled_candidates": 4,
+            "candidate_rows": 4,
+            "complete_cohorts": {
+              "fitted_gross": 0.424670089512031,
+              "equal_factor_gross": 0.32094302664782504,
+              "equal_stock_peer_gross": 0.19049868826528008,
+              "fitted_rank_ic": 1.0,
+              "fitted_minus_equal_factor_gross": 0.10372706286420597,
+              "fitted_minus_peer_gross": 0.23417140124675093,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.4211084142882511,
+                  "equal_factor_net": 0.3176406690812055,
+                  "fitted_net_minus_equal_factor_net": 0.1034677452070456,
+                  "fitted_net_minus_peer_gross": 0.230609726022971
+                },
+                "50": {
+                  "fitted_net": 0.41754673906447093,
+                  "equal_factor_net": 0.3143383115145859,
+                  "fitted_net_minus_equal_factor_net": 0.10320842754988502,
+                  "fitted_net_minus_peer_gross": 0.22704805079919085
+                },
+                "100": {
+                  "fitted_net": 0.41042338861691063,
+                  "equal_factor_net": 0.3077335963813468,
+                  "fitted_net_minus_equal_factor_net": 0.10268979223556385,
+                  "fitted_net_minus_peer_gross": 0.21992470035163056
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.424670089512031,
+              "equal_factor_gross": 0.32094302664782504,
+              "equal_stock_peer_gross": 0.19049868826528008,
+              "fitted_rank_ic": 1.0,
+              "fitted_minus_equal_factor_gross": 0.10372706286420597,
+              "fitted_minus_peer_gross": 0.23417140124675093,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.4211084142882511,
+                  "equal_factor_net": 0.3176406690812055,
+                  "fitted_net_minus_equal_factor_net": 0.1034677452070456,
+                  "fitted_net_minus_peer_gross": 0.230609726022971
+                },
+                "50": {
+                  "fitted_net": 0.41754673906447093,
+                  "equal_factor_net": 0.3143383115145859,
+                  "fitted_net_minus_equal_factor_net": 0.10320842754988502,
+                  "fitted_net_minus_peer_gross": 0.22704805079919085
+                },
+                "100": {
+                  "fitted_net": 0.41042338861691063,
+                  "equal_factor_net": 0.3077335963813468,
+                  "fitted_net_minus_equal_factor_net": 0.10268979223556385,
+                  "fitted_net_minus_peer_gross": 0.21992470035163056
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 0,
+            "included_cohorts": 0,
+            "labeled_candidates": 3,
+            "candidate_rows": 3,
+            "complete_cohorts": null,
+            "labeled_peers": null
+          }
+        }
+      },
+      {
+        "signal": "2020-01-13",
+        "entry": "2020-01-14",
+        "exit": "2021-01-13",
+        "training_rows": 596823,
+        "last_training_label_end": "2020-01-10",
+        "weights": {
+          "cash_quality": 0.1207212530454819,
+          "valuation": 0.24127491896572992,
+          "growth": 0.26846070810247785,
+          "leverage": 0.2133012108587023,
+          "momentum": 0.15624190902760804
+        },
+        "unavailable_outcomes": {
+          "持有期公司行动口径待核": 1,
+          "买入或卖出日缺少可用复权收盘": 1
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 41,
+            "included_cohorts": 41,
+            "labeled_candidates": 395,
+            "candidate_rows": 397,
+            "complete_cohorts": {
+              "fitted_gross": 0.16797175387826035,
+              "equal_factor_gross": 0.17367069452630174,
+              "equal_stock_peer_gross": 0.18134163459262093,
+              "fitted_rank_ic": -0.06887098372681966,
+              "fitted_minus_equal_factor_gross": -0.005698940648041384,
+              "fitted_minus_peer_gross": -0.013369880714360571,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.1650518244935648,
+                  "equal_factor_net": 0.170736517789986,
+                  "fitted_net_minus_equal_factor_net": -0.005684693296421184,
+                  "fitted_net_minus_peer_gross": -0.016289810099056112
+                },
+                "50": {
+                  "fitted_net": 0.16213189510886905,
+                  "equal_factor_net": 0.1678023410536702,
+                  "fitted_net_minus_equal_factor_net": -0.00567044594480115,
+                  "fitted_net_minus_peer_gross": -0.019209739483751875
+                },
+                "100": {
+                  "fitted_net": 0.15629203633947775,
+                  "equal_factor_net": 0.16193398758103883,
+                  "fitted_net_minus_equal_factor_net": -0.005641951241561083,
+                  "fitted_net_minus_peer_gross": -0.02504959825314318
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.1713471122644863,
+              "equal_factor_gross": 0.17661516364391383,
+              "equal_stock_peer_gross": 0.1919638968592047,
+              "fitted_rank_ic": -0.061325793171973446,
+              "fitted_minus_equal_factor_gross": -0.005268051379427541,
+              "fitted_minus_peer_gross": -0.020616784594718413,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.1684187444838252,
+                  "equal_factor_net": 0.17367362573480416,
+                  "fitted_net_minus_equal_factor_net": -0.005254881250978949,
+                  "fitted_net_minus_peer_gross": -0.02354515237537949
+                },
+                "50": {
+                  "fitted_net": 0.1654903767031639,
+                  "equal_factor_net": 0.17073208782569438,
+                  "fitted_net_minus_equal_factor_net": -0.005241711122530468,
+                  "fitted_net_minus_peer_gross": -0.026473520156040792
+                },
+                "100": {
+                  "fitted_net": 0.1596336411418413,
+                  "equal_factor_net": 0.16484901200747482,
+                  "fitted_net_minus_equal_factor_net": -0.005215370865633506,
+                  "fitted_net_minus_peer_gross": -0.03233025571736339
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 3,
+            "included_cohorts": 3,
+            "labeled_candidates": 28,
+            "candidate_rows": 28,
+            "complete_cohorts": {
+              "fitted_gross": 0.1559317702689886,
+              "equal_factor_gross": 0.1255879986110429,
+              "equal_stock_peer_gross": 0.48158668576000035,
+              "fitted_rank_ic": -0.2724386724386724,
+              "fitted_minus_equal_factor_gross": 0.030343771657945717,
+              "fitted_minus_peer_gross": -0.3256549154910118,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.15304194084331613,
+                  "equal_factor_net": 0.12277402861451536,
+                  "fitted_net_minus_equal_factor_net": 0.030267912228800764,
+                  "fitted_net_minus_peer_gross": -0.32854474491668423
+                },
+                "50": {
+                  "fitted_net": 0.15015211141764362,
+                  "equal_factor_net": 0.11996005861798764,
+                  "fitted_net_minus_equal_factor_net": 0.030192052799655977,
+                  "fitted_net_minus_peer_gross": -0.33143457434235674
+                },
+                "100": {
+                  "fitted_net": 0.14437245256629883,
+                  "equal_factor_net": 0.11433211862493242,
+                  "fitted_net_minus_equal_factor_net": 0.030040333941366404,
+                  "fitted_net_minus_peer_gross": -0.33721423319370153
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.1559317702689886,
+              "equal_factor_gross": 0.1255879986110429,
+              "equal_stock_peer_gross": 0.48158668576000035,
+              "fitted_rank_ic": -0.2724386724386724,
+              "fitted_minus_equal_factor_gross": 0.030343771657945717,
+              "fitted_minus_peer_gross": -0.3256549154910118,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.15304194084331613,
+                  "equal_factor_net": 0.12277402861451536,
+                  "fitted_net_minus_equal_factor_net": 0.030267912228800764,
+                  "fitted_net_minus_peer_gross": -0.32854474491668423
+                },
+                "50": {
+                  "fitted_net": 0.15015211141764362,
+                  "equal_factor_net": 0.11996005861798764,
+                  "fitted_net_minus_equal_factor_net": 0.030192052799655977,
+                  "fitted_net_minus_peer_gross": -0.33143457434235674
+                },
+                "100": {
+                  "fitted_net": 0.14437245256629883,
+                  "equal_factor_net": 0.11433211862493242,
+                  "fitted_net_minus_equal_factor_net": 0.030040333941366404,
+                  "fitted_net_minus_peer_gross": -0.33721423319370153
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 2,
+            "included_cohorts": 2,
+            "labeled_candidates": 11,
+            "candidate_rows": 11,
+            "complete_cohorts": {
+              "fitted_gross": -0.189580226953548,
+              "equal_factor_gross": -0.189580226953548,
+              "equal_stock_peer_gross": 0.1410333334719604,
+              "fitted_rank_ic": -0.26071428571428573,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.3306135604255084,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.19160627638616412,
+                  "equal_factor_net": -0.19160627638616412,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.3326396098581245
+                },
+                "50": {
+                  "fitted_net": -0.19363232581878032,
+                  "equal_factor_net": -0.19363232581878032,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.3346656592907407
+                },
+                "100": {
+                  "fitted_net": -0.1976844246840126,
+                  "equal_factor_net": -0.1976844246840126,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.338717758155973
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.189580226953548,
+              "equal_factor_gross": -0.189580226953548,
+              "equal_stock_peer_gross": 0.1410333334719604,
+              "fitted_rank_ic": -0.26071428571428573,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.3306135604255084,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.19160627638616412,
+                  "equal_factor_net": -0.19160627638616412,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.3326396098581245
+                },
+                "50": {
+                  "fitted_net": -0.19363232581878032,
+                  "equal_factor_net": -0.19363232581878032,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.3346656592907407
+                },
+                "100": {
+                  "fitted_net": -0.1976844246840126,
+                  "equal_factor_net": -0.1976844246840126,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.338717758155973
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "signal": "2021-01-13",
+        "entry": "2021-01-14",
+        "exit": "2022-01-13",
+        "training_rows": 701598,
+        "last_training_label_end": "2021-01-12",
+        "weights": {
+          "cash_quality": 0.12265728124851669,
+          "valuation": 0.23864966050035363,
+          "growth": 0.26554027355870125,
+          "leverage": 0.2180663701535316,
+          "momentum": 0.15508641453889688
+        },
+        "unavailable_outcomes": {
+          "持有期公司行动口径待核": 2
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 33,
+            "included_cohorts": 33,
+            "labeled_candidates": 372,
+            "candidate_rows": 374,
+            "complete_cohorts": {
+              "fitted_gross": 0.15202364912723013,
+              "equal_factor_gross": 0.15449120352166865,
+              "equal_stock_peer_gross": 0.20234146425678565,
+              "fitted_rank_ic": -0.04186884472110819,
+              "fitted_minus_equal_factor_gross": -0.0024675543944385203,
+              "fitted_minus_peer_gross": -0.05031781512955552,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.14914359000441224,
+                  "equal_factor_net": 0.15160497551286456,
+                  "fitted_net_minus_equal_factor_net": -0.0024613855084523184,
+                  "fitted_net_minus_peer_gross": -0.053197874252373406
+                },
+                "50": {
+                  "fitted_net": 0.14626353088159405,
+                  "equal_factor_net": 0.1487187475040601,
+                  "fitted_net_minus_equal_factor_net": -0.002455216622466061,
+                  "fitted_net_minus_peer_gross": -0.056077933375191596
+                },
+                "100": {
+                  "fitted_net": 0.1405034126359579,
+                  "equal_factor_net": 0.14294629148645188,
+                  "fitted_net_minus_equal_factor_net": -0.0024428788504939902,
+                  "fitted_net_minus_peer_gross": -0.061838051620827755
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.15257023477692355,
+              "equal_factor_gross": 0.1554791102066314,
+              "equal_stock_peer_gross": 0.2012252245891482,
+              "fitted_rank_ic": -0.026089678679951142,
+              "fitted_minus_equal_factor_gross": -0.002908875429707858,
+              "fitted_minus_peer_gross": -0.04865498981222466,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.1496888091899813,
+                  "equal_factor_net": 0.15259041243111504,
+                  "fitted_net_minus_equal_factor_net": -0.0029016032411337545,
+                  "fitted_net_minus_peer_gross": -0.051536415399166924
+                },
+                "50": {
+                  "fitted_net": 0.14680738360303902,
+                  "equal_factor_net": 0.14970171465559834,
+                  "fitted_net_minus_equal_factor_net": -0.002894331052559318,
+                  "fitted_net_minus_peer_gross": -0.05441784098610919
+                },
+                "100": {
+                  "fitted_net": 0.14104453242915427,
+                  "equal_factor_net": 0.14392431910456516,
+                  "fitted_net_minus_equal_factor_net": -0.002879786675410889,
+                  "fitted_net_minus_peer_gross": -0.06018069215999394
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 4,
+            "included_cohorts": 4,
+            "labeled_candidates": 33,
+            "candidate_rows": 33,
+            "complete_cohorts": {
+              "fitted_gross": -0.05411338771768881,
+              "equal_factor_gross": -0.05411338771768881,
+              "equal_stock_peer_gross": 0.03349843267806925,
+              "fitted_rank_ic": 0.0060606060606061,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.08761182039575806,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.0564781042483945,
+                  "equal_factor_net": -0.0564781042483945,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.08997653692646375
+                },
+                "50": {
+                  "fitted_net": -0.05884282077910041,
+                  "equal_factor_net": -0.05884282077910041,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.09234125345716966
+                },
+                "100": {
+                  "fitted_net": -0.0635722538405119,
+                  "equal_factor_net": -0.0635722538405119,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.09707068651858115
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.05411338771768881,
+              "equal_factor_gross": -0.05411338771768881,
+              "equal_stock_peer_gross": 0.03349843267806925,
+              "fitted_rank_ic": 0.0060606060606061,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.08761182039575806,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.0564781042483945,
+                  "equal_factor_net": -0.0564781042483945,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.08997653692646375
+                },
+                "50": {
+                  "fitted_net": -0.05884282077910041,
+                  "equal_factor_net": -0.05884282077910041,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.09234125345716966
+                },
+                "100": {
+                  "fitted_net": -0.0635722538405119,
+                  "equal_factor_net": -0.0635722538405119,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.09707068651858115
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 2,
+            "included_cohorts": 2,
+            "labeled_candidates": 11,
+            "candidate_rows": 11,
+            "complete_cohorts": {
+              "fitted_gross": 0.0036591445946285994,
+              "equal_factor_gross": 0.1966022420686627,
+              "equal_stock_peer_gross": 0.20078931615020093,
+              "fitted_rank_ic": -0.48571428571428577,
+              "fitted_minus_equal_factor_gross": -0.1929430974740341,
+              "fitted_minus_peer_gross": -0.19713017155557233,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.001149996733142089,
+                  "equal_factor_net": 0.19361073646349092,
+                  "fitted_net_minus_equal_factor_net": -0.19246073973034883,
+                  "fitted_net_minus_peer_gross": -0.19963931941705884
+                },
+                "50": {
+                  "fitted_net": -0.0013591511283446156,
+                  "equal_factor_net": 0.19061923085831922,
+                  "fitted_net_minus_equal_factor_net": -0.19197838198666384,
+                  "fitted_net_minus_peer_gross": -0.20214846727854555
+                },
+                "100": {
+                  "fitted_net": -0.006377446851317692,
+                  "equal_factor_net": 0.18463621964797605,
+                  "fitted_net_minus_equal_factor_net": -0.19101366649929374,
+                  "fitted_net_minus_peer_gross": -0.20716676300151862
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.0036591445946285994,
+              "equal_factor_gross": 0.1966022420686627,
+              "equal_stock_peer_gross": 0.20078931615020093,
+              "fitted_rank_ic": -0.48571428571428577,
+              "fitted_minus_equal_factor_gross": -0.1929430974740341,
+              "fitted_minus_peer_gross": -0.19713017155557233,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.001149996733142089,
+                  "equal_factor_net": 0.19361073646349092,
+                  "fitted_net_minus_equal_factor_net": -0.19246073973034883,
+                  "fitted_net_minus_peer_gross": -0.19963931941705884
+                },
+                "50": {
+                  "fitted_net": -0.0013591511283446156,
+                  "equal_factor_net": 0.19061923085831922,
+                  "fitted_net_minus_equal_factor_net": -0.19197838198666384,
+                  "fitted_net_minus_peer_gross": -0.20214846727854555
+                },
+                "100": {
+                  "fitted_net": -0.006377446851317692,
+                  "equal_factor_net": 0.18463621964797605,
+                  "fitted_net_minus_equal_factor_net": -0.19101366649929374,
+                  "fitted_net_minus_peer_gross": -0.20716676300151862
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "signal": "2022-01-13",
+        "entry": "2022-01-14",
+        "exit": "2023-01-18",
+        "training_rows": 804734,
+        "last_training_label_end": "2022-01-12",
+        "weights": {
+          "cash_quality": 0.1443754439191935,
+          "valuation": 0.22315504300728106,
+          "growth": 0.26305635237456415,
+          "leverage": 0.22040385658521586,
+          "momentum": 0.1490093041137455
+        },
+        "unavailable_outcomes": {
+          "持有期公司行动口径待核": 1
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 37,
+            "included_cohorts": 37,
+            "labeled_candidates": 449,
+            "candidate_rows": 450,
+            "complete_cohorts": {
+              "fitted_gross": -0.041454388341869895,
+              "equal_factor_gross": -0.04112534217979569,
+              "equal_stock_peer_gross": -0.0314180436063351,
+              "fitted_rank_ic": -0.05016524150900761,
+              "fitted_minus_equal_factor_gross": -0.0003290461620742077,
+              "fitted_minus_peer_gross": -0.010036344735534795,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.0438507523710151,
+                  "equal_factor_net": -0.04352252882434615,
+                  "fitted_net_minus_equal_factor_net": -0.0003282235466689487,
+                  "fitted_net_minus_peer_gross": -0.01243270876468
+                },
+                "50": {
+                  "fitted_net": -0.04624711640016055,
+                  "equal_factor_net": -0.04591971546889673,
+                  "fitted_net_minus_equal_factor_net": -0.0003274009312638215,
+                  "fitted_net_minus_peer_gross": -0.014829072793825449
+                },
+                "100": {
+                  "fitted_net": -0.05103984445845122,
+                  "equal_factor_net": -0.050714088757997766,
+                  "fitted_net_minus_equal_factor_net": -0.00032575570045345614,
+                  "fitted_net_minus_peer_gross": -0.019621800852116122
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.040945384655861464,
+              "equal_factor_gross": -0.042775218974868336,
+              "equal_stock_peer_gross": -0.03334203317533115,
+              "fitted_rank_ic": -0.045861021222523383,
+              "fitted_minus_equal_factor_gross": 0.001829834319006872,
+              "fitted_minus_peer_gross": -0.007603351480530311,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.04334302119422184,
+                  "equal_factor_net": -0.04516828092743108,
+                  "fitted_net_minus_equal_factor_net": 0.001825259733209239,
+                  "fitted_net_minus_peer_gross": -0.01000098801889069
+                },
+                "50": {
+                  "fitted_net": -0.04574065773258218,
+                  "equal_factor_net": -0.04756134287999403,
+                  "fitted_net_minus_equal_factor_net": 0.001820685147411849,
+                  "fitted_net_minus_peer_gross": -0.012398624557251027
+                },
+                "100": {
+                  "fitted_net": -0.050535930809302854,
+                  "equal_factor_net": -0.0523474667851197,
+                  "fitted_net_minus_equal_factor_net": 0.001811535975816847,
+                  "fitted_net_minus_peer_gross": -0.0171938976339717
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 4,
+            "included_cohorts": 4,
+            "labeled_candidates": 33,
+            "candidate_rows": 34,
+            "complete_cohorts": {
+              "fitted_gross": -0.10578767321665201,
+              "equal_factor_gross": 0.005466728729928705,
+              "equal_stock_peer_gross": -0.15539266441640756,
+              "fitted_rank_ic": 0.2406926406926407,
+              "fitted_minus_equal_factor_gross": -0.11125440194658072,
+              "fitted_minus_peer_gross": 0.049604991199755546,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.10802320403361043,
+                  "equal_factor_net": 0.002953061908103738,
+                  "fitted_net_minus_equal_factor_net": -0.11097626594171417,
+                  "fitted_net_minus_peer_gross": 0.04736946038279713
+                },
+                "50": {
+                  "fitted_net": -0.11025873485056881,
+                  "equal_factor_net": 0.000439395086278882,
+                  "fitted_net_minus_equal_factor_net": -0.11069812993684769,
+                  "fitted_net_minus_peer_gross": 0.045133929565838754
+                },
+                "100": {
+                  "fitted_net": -0.11472979648448556,
+                  "equal_factor_net": -0.004587938557370719,
+                  "fitted_net_minus_equal_factor_net": -0.11014185792711484,
+                  "fitted_net_minus_peer_gross": 0.040662867931922
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.08499606790237856,
+              "equal_factor_gross": -0.02144264935192442,
+              "equal_stock_peer_gross": -0.14219591272710305,
+              "fitted_rank_ic": 0.2077922077922078,
+              "fitted_minus_equal_factor_gross": -0.06355341855045413,
+              "fitted_minus_peer_gross": 0.0571998448247245,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.08728357773262252,
+                  "equal_factor_net": -0.02388904272854453,
+                  "fitted_net_minus_equal_factor_net": -0.06339453500407799,
+                  "fitted_net_minus_peer_gross": 0.05491233499448053
+                },
+                "50": {
+                  "fitted_net": -0.08957108756286669,
+                  "equal_factor_net": -0.026335436105164756,
+                  "fitted_net_minus_equal_factor_net": -0.06323565145770194,
+                  "fitted_net_minus_peer_gross": 0.05262482516423636
+                },
+                "100": {
+                  "fitted_net": -0.09414610722335481,
+                  "equal_factor_net": -0.031228222858405208,
+                  "fitted_net_minus_equal_factor_net": -0.0629178843649496,
+                  "fitted_net_minus_peer_gross": 0.04804980550374824
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 2,
+            "included_cohorts": 2,
+            "labeled_candidates": 10,
+            "candidate_rows": 10,
+            "complete_cohorts": {
+              "fitted_gross": -0.3887851707106381,
+              "equal_factor_gross": -0.3887851707106381,
+              "equal_stock_peer_gross": -0.32898329871513743,
+              "fitted_rank_ic": 0.3285714285714285,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.05980187199550069,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.39031320778386147,
+                  "equal_factor_net": -0.39031320778386147,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.06132990906872404
+                },
+                "50": {
+                  "fitted_net": -0.39184124485708494,
+                  "equal_factor_net": -0.39184124485708494,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.06285794614194751
+                },
+                "100": {
+                  "fitted_net": -0.39489731900353175,
+                  "equal_factor_net": -0.39489731900353175,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.06591402028839433
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.3887851707106381,
+              "equal_factor_gross": -0.3887851707106381,
+              "equal_stock_peer_gross": -0.32898329871513743,
+              "fitted_rank_ic": 0.3285714285714285,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.05980187199550069,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.39031320778386147,
+                  "equal_factor_net": -0.39031320778386147,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.06132990906872404
+                },
+                "50": {
+                  "fitted_net": -0.39184124485708494,
+                  "equal_factor_net": -0.39184124485708494,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.06285794614194751
+                },
+                "100": {
+                  "fitted_net": -0.39489731900353175,
+                  "equal_factor_net": -0.39489731900353175,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.06591402028839433
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "signal": "2023-01-18",
+        "entry": "2023-01-19",
+        "exit": "2024-01-22",
+        "training_rows": 927256,
+        "last_training_label_end": "2023-01-17",
+        "weights": {
+          "cash_quality": 0.1517210210093819,
+          "valuation": 0.21785232732887183,
+          "growth": 0.26058068917542543,
+          "leverage": 0.22015730697278937,
+          "momentum": 0.14968865551353144
+        },
+        "unavailable_outcomes": {
+          "持有期公司行动口径待核": 5
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 42,
+            "included_cohorts": 40,
+            "labeled_candidates": 503,
+            "candidate_rows": 508,
+            "complete_cohorts": {
+              "fitted_gross": 0.27342283679010326,
+              "equal_factor_gross": 0.25222441488204667,
+              "equal_stock_peer_gross": 0.20884742845209692,
+              "fitted_rank_ic": 0.17310198051620507,
+              "fitted_minus_equal_factor_gross": 0.021198421908056597,
+              "fitted_minus_peer_gross": 0.06457540833800635,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.2702392796981281,
+                  "equal_factor_net": 0.24909385384484173,
+                  "fitted_net_minus_equal_factor_net": 0.02114542585328638,
+                  "fitted_net_minus_peer_gross": 0.06139185124603119
+                },
+                "50": {
+                  "fitted_net": 0.26705572260615273,
+                  "equal_factor_net": 0.2459632928076365,
+                  "fitted_net_minus_equal_factor_net": 0.02109242979851622,
+                  "fitted_net_minus_peer_gross": 0.05820829415405582
+                },
+                "100": {
+                  "fitted_net": 0.2606886084222022,
+                  "equal_factor_net": 0.2397021707332263,
+                  "fitted_net_minus_equal_factor_net": 0.0209864376889759,
+                  "fitted_net_minus_peer_gross": 0.05184117997010529
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.26814321803699015,
+              "equal_factor_gross": 0.24795098954671727,
+              "equal_stock_peer_gross": 0.20472502608193216,
+              "fitted_rank_ic": 0.14469975155790923,
+              "fitted_minus_equal_factor_gross": 0.020192228490272884,
+              "fitted_minus_peer_gross": 0.06341819195505799,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.2649728599918977,
+                  "equal_factor_net": 0.24483111207285058,
+                  "fitted_net_minus_equal_factor_net": 0.020141747919047104,
+                  "fitted_net_minus_peer_gross": 0.06024783390996552
+                },
+                "50": {
+                  "fitted_net": 0.2618025019468051,
+                  "equal_factor_net": 0.2417112345989838,
+                  "fitted_net_minus_equal_factor_net": 0.020091267347821296,
+                  "fitted_net_minus_peer_gross": 0.05707747586487294
+                },
+                "100": {
+                  "fitted_net": 0.25546178585662016,
+                  "equal_factor_net": 0.23547147965125026,
+                  "fitted_net_minus_equal_factor_net": 0.0199903062053699,
+                  "fitted_net_minus_peer_gross": 0.050736759774688
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 4,
+            "included_cohorts": 4,
+            "labeled_candidates": 36,
+            "candidate_rows": 37,
+            "complete_cohorts": {
+              "fitted_gross": 0.0913253800672641,
+              "equal_factor_gross": 0.0913253800672641,
+              "equal_stock_peer_gross": -0.0539978090010979,
+              "fitted_rank_ic": 0.436052836052836,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": 0.145323189068362,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.0885970666170961,
+                  "equal_factor_net": 0.0885970666170961,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.142594875618194
+                },
+                "50": {
+                  "fitted_net": 0.08586875316692777,
+                  "equal_factor_net": 0.08586875316692777,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.13986656216802568
+                },
+                "100": {
+                  "fitted_net": 0.08041212626659155,
+                  "equal_factor_net": 0.08041212626659155,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.13440993526768946
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.07154741012779973,
+              "equal_factor_gross": 0.06571052787459303,
+              "equal_stock_peer_gross": 0.01010031407150215,
+              "fitted_rank_ic": 0.1497668997668998,
+              "fitted_minus_equal_factor_gross": 0.005836882253206707,
+              "fitted_minus_peer_gross": 0.061447096056297584,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.06886854160248035,
+                  "equal_factor_net": 0.06304625155490662,
+                  "fitted_net_minus_equal_factor_net": 0.0058222900475737305,
+                  "fitted_net_minus_peer_gross": 0.0587682275309782
+                },
+                "50": {
+                  "fitted_net": 0.06618967307716073,
+                  "equal_factor_net": 0.06038197523522015,
+                  "fitted_net_minus_equal_factor_net": 0.005807697841940573,
+                  "fitted_net_minus_peer_gross": 0.056089359005658576
+                },
+                "100": {
+                  "fitted_net": 0.060831936026521705,
+                  "equal_factor_net": 0.05505342259584722,
+                  "fitted_net_minus_equal_factor_net": 0.005778513430674481,
+                  "fitted_net_minus_peer_gross": 0.050731621955019554
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 2,
+            "included_cohorts": 2,
+            "labeled_candidates": 13,
+            "candidate_rows": 13,
+            "complete_cohorts": {
+              "fitted_gross": -0.3451370556278148,
+              "equal_factor_gross": -0.3451370556278148,
+              "equal_stock_peer_gross": -0.1795217188699186,
+              "fitted_rank_ic": 0.05000000000000002,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.16561533675789622,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.3467742129887452,
+                  "equal_factor_net": -0.3467742129887452,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.16725249411882662
+                },
+                "50": {
+                  "fitted_net": -0.34841137034967573,
+                  "equal_factor_net": -0.34841137034967573,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.16888965147975712
+                },
+                "100": {
+                  "fitted_net": -0.35168568507153664,
+                  "equal_factor_net": -0.35168568507153664,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.17216396620161803
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.3451370556278148,
+              "equal_factor_gross": -0.3451370556278148,
+              "equal_stock_peer_gross": -0.1795217188699186,
+              "fitted_rank_ic": 0.05000000000000002,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.16561533675789622,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.3467742129887452,
+                  "equal_factor_net": -0.3467742129887452,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.16725249411882662
+                },
+                "50": {
+                  "fitted_net": -0.34841137034967573,
+                  "equal_factor_net": -0.34841137034967573,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.16888965147975712
+                },
+                "100": {
+                  "fitted_net": -0.35168568507153664,
+                  "equal_factor_net": -0.35168568507153664,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.17216396620161803
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "signal": "2024-01-22",
+        "entry": "2024-01-23",
+        "exit": "2025-01-24",
+        "training_rows": 1050645,
+        "last_training_label_end": "2023-12-29",
+        "weights": {
+          "cash_quality": 0.15041154377553156,
+          "valuation": 0.21885799607715067,
+          "growth": 0.2620614091320508,
+          "leverage": 0.2209001230043528,
+          "momentum": 0.14776892801091426
+        },
+        "unavailable_outcomes": {
+          "发行人或代码有效期未核实": 1,
+          "持有期公司行动口径待核": 4
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 44,
+            "included_cohorts": 41,
+            "labeled_candidates": 507,
+            "candidate_rows": 512,
+            "complete_cohorts": {
+              "fitted_gross": 0.19366764275173384,
+              "equal_factor_gross": 0.19430988401068217,
+              "equal_stock_peer_gross": 0.14444047159562934,
+              "fitted_rank_ic": 0.029809708273328173,
+              "fitted_minus_equal_factor_gross": -0.0006422412589483228,
+              "fitted_minus_peer_gross": 0.049227171156104504,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.1906834736448546,
+                  "equal_factor_net": 0.19132410930065546,
+                  "fitted_net_minus_equal_factor_net": -0.0006406356558008586,
+                  "fitted_net_minus_peer_gross": 0.04624300204922527
+                },
+                "50": {
+                  "fitted_net": 0.18769930453797512,
+                  "equal_factor_net": 0.18833833459062865,
+                  "fitted_net_minus_equal_factor_net": -0.0006390300526535331,
+                  "fitted_net_minus_peer_gross": 0.04325883294234578
+                },
+                "100": {
+                  "fitted_net": 0.1817309663242166,
+                  "equal_factor_net": 0.18236678517057525,
+                  "fitted_net_minus_equal_factor_net": -0.00063581884635866,
+                  "fitted_net_minus_peer_gross": 0.03729049472858725
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.2202372225096029,
+              "equal_factor_gross": 0.22084813492665134,
+              "equal_stock_peer_gross": 0.1698984779089569,
+              "fitted_rank_ic": 0.039515960493550155,
+              "fitted_minus_equal_factor_gross": -0.0006109124170484426,
+              "fitted_minus_peer_gross": 0.050338744600645996,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.21718662945332912,
+                  "equal_factor_net": 0.21779601458933473,
+                  "fitted_net_minus_equal_factor_net": -0.0006093851360056135,
+                  "fitted_net_minus_peer_gross": 0.047288151544372214
+                },
+                "50": {
+                  "fitted_net": 0.21413603639705503,
+                  "equal_factor_net": 0.21474389425201812,
+                  "fitted_net_minus_equal_factor_net": -0.0006078578549630897,
+                  "fitted_net_minus_peer_gross": 0.04423755848809813
+                },
+                "100": {
+                  "fitted_net": 0.20803485028450686,
+                  "equal_factor_net": 0.2086396535773849,
+                  "fitted_net_minus_equal_factor_net": -0.0006048032928780422,
+                  "fitted_net_minus_peer_gross": 0.038136372375549954
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 4,
+            "included_cohorts": 4,
+            "labeled_candidates": 43,
+            "candidate_rows": 44,
+            "complete_cohorts": {
+              "fitted_gross": 0.0917081635103033,
+              "equal_factor_gross": 0.1462656084828229,
+              "equal_stock_peer_gross": -0.006262138949420903,
+              "fitted_rank_ic": 0.2997252747252747,
+              "fitted_minus_equal_factor_gross": -0.05455744497251962,
+              "fitted_minus_peer_gross": 0.0979703024597242,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.0889788931015274,
+                  "equal_factor_net": 0.14339994446161586,
+                  "fitted_net_minus_equal_factor_net": -0.05442105136008846,
+                  "fitted_net_minus_peer_gross": 0.0952410320509483
+                },
+                "50": {
+                  "fitted_net": 0.0862496226927516,
+                  "equal_factor_net": 0.14053428044040883,
+                  "fitted_net_minus_equal_factor_net": -0.05428465774765723,
+                  "fitted_net_minus_peer_gross": 0.09251176164217251
+                },
+                "100": {
+                  "fitted_net": 0.08079108187520023,
+                  "equal_factor_net": 0.13480295239799456,
+                  "fitted_net_minus_equal_factor_net": -0.054011870522794325,
+                  "fitted_net_minus_peer_gross": 0.08705322082462114
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.22077031131985583,
+              "equal_factor_gross": 0.26168839504924557,
+              "equal_stock_peer_gross": 0.0835908851523766,
+              "fitted_rank_ic": 0.31418789543789544,
+              "fitted_minus_equal_factor_gross": -0.04091808372938974,
+              "fitted_minus_peer_gross": 0.13717942616747925,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.21771838554155631,
+                  "equal_factor_net": 0.2585341740616227,
+                  "fitted_net_minus_equal_factor_net": -0.0408157885200664,
+                  "fitted_net_minus_peer_gross": 0.1341275003891797
+                },
+                "50": {
+                  "fitted_net": 0.2146664597632566,
+                  "equal_factor_net": 0.2553799530739995,
+                  "fitted_net_minus_equal_factor_net": -0.04071349331074292,
+                  "fitted_net_minus_peer_gross": 0.13107557461087999
+                },
+                "100": {
+                  "fitted_net": 0.20856260820665717,
+                  "equal_factor_net": 0.24907151109875314,
+                  "fitted_net_minus_equal_factor_net": -0.040508902892095966,
+                  "fitted_net_minus_peer_gross": 0.12497172305428057
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 2,
+            "included_cohorts": 2,
+            "labeled_candidates": 10,
+            "candidate_rows": 10,
+            "complete_cohorts": {
+              "fitted_gross": -0.068559717170806,
+              "equal_factor_gross": 0.04215125440174752,
+              "equal_stock_peer_gross": 0.26257732538213474,
+              "fitted_rank_ic": -0.5857142857142857,
+              "fitted_minus_equal_factor_gross": -0.11071097157255352,
+              "fitted_minus_peer_gross": -0.33113704255294074,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.07088831787787897,
+                  "equal_factor_net": 0.03954587626574324,
+                  "fitted_net_minus_equal_factor_net": -0.11043419414362221,
+                  "fitted_net_minus_peer_gross": -0.3334656432600137
+                },
+                "50": {
+                  "fitted_net": -0.07321691858495194,
+                  "equal_factor_net": 0.036940498129738764,
+                  "fitted_net_minus_equal_factor_net": -0.1101574167146907,
+                  "fitted_net_minus_peer_gross": -0.3357942439670867
+                },
+                "100": {
+                  "fitted_net": -0.07787411999909799,
+                  "equal_factor_net": 0.03172974185773003,
+                  "fitted_net_minus_equal_factor_net": -0.10960386185682802,
+                  "fitted_net_minus_peer_gross": -0.34045144538123273
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.068559717170806,
+              "equal_factor_gross": 0.04215125440174752,
+              "equal_stock_peer_gross": 0.26257732538213474,
+              "fitted_rank_ic": -0.5857142857142857,
+              "fitted_minus_equal_factor_gross": -0.11071097157255352,
+              "fitted_minus_peer_gross": -0.33113704255294074,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.07088831787787897,
+                  "equal_factor_net": 0.03954587626574324,
+                  "fitted_net_minus_equal_factor_net": -0.11043419414362221,
+                  "fitted_net_minus_peer_gross": -0.3334656432600137
+                },
+                "50": {
+                  "fitted_net": -0.07321691858495194,
+                  "equal_factor_net": 0.036940498129738764,
+                  "fitted_net_minus_equal_factor_net": -0.1101574167146907,
+                  "fitted_net_minus_peer_gross": -0.3357942439670867
+                },
+                "100": {
+                  "fitted_net": -0.07787411999909799,
+                  "equal_factor_net": 0.03172974185773003,
+                  "fitted_net_minus_equal_factor_net": -0.10960386185682802,
+                  "fitted_net_minus_peer_gross": -0.34045144538123273
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "frozen_weight_holdout": {
+    "summary": {
+      "all": {
+        "complete_cohorts": {
+          "non_overlapping_windows": 1,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 1,
+          "average_per_window": {
+            "fitted_gross": 0.16394106386082355,
+            "equal_factor_gross": 0.21624634362181552,
+            "equal_stock_peer_gross": 0.1015293630643723,
+            "fitted_rank_ic": 0.13663718227366564,
+            "fitted_minus_equal_factor_gross": -0.052305279760991974,
+            "fitted_minus_peer_gross": 0.06241170079645125,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.1610312112011716,
+                "equal_factor_net": 0.21320572776276103,
+                "fitted_net_minus_equal_factor_net": -0.052174516561589446,
+                "fitted_net_minus_peer_gross": 0.05950184813679929
+              },
+              "50": {
+                "fitted_net": 0.15812135854151954,
+                "equal_factor_net": 0.21016511190370646,
+                "fitted_net_minus_equal_factor_net": -0.05204375336218692,
+                "fitted_net_minus_peer_gross": 0.056591995477147244
+              },
+              "100": {
+                "fitted_net": 0.15230165322221545,
+                "equal_factor_net": 0.20408388018559753,
+                "fitted_net_minus_equal_factor_net": -0.05178222696338208,
+                "fitted_net_minus_peer_gross": 0.05077229015784315
+              }
+            }
+          }
+        },
+        "labeled_peers": {
+          "non_overlapping_windows": 1,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 1,
+          "average_per_window": {
+            "fitted_gross": 0.1561980730109755,
+            "equal_factor_gross": 0.20111958106611608,
+            "equal_stock_peer_gross": 0.10040838033722753,
+            "fitted_rank_ic": 0.13709244243557858,
+            "fitted_minus_equal_factor_gross": -0.044921508055140585,
+            "fitted_minus_peer_gross": 0.05578969267374796,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.15330757782844806,
+                "equal_factor_net": 0.19811678211345085,
+                "fitted_net_minus_equal_factor_net": -0.04480920428500279,
+                "fitted_net_minus_peer_gross": 0.05289919749122053
+              },
+              "50": {
+                "fitted_net": 0.15041708264592057,
+                "equal_factor_net": 0.19511398316078554,
+                "fitted_net_minus_equal_factor_net": -0.04469690051486497,
+                "fitted_net_minus_peer_gross": 0.050008702308693045
+              },
+              "100": {
+                "fitted_net": 0.14463609228086582,
+                "equal_factor_net": 0.18910838525545492,
+                "fitted_net_minus_equal_factor_net": -0.0444722929745891,
+                "fitted_net_minus_peer_gross": 0.044227711943638295
+              }
+            }
+          }
+        }
+      },
+      "healthcare": {
+        "complete_cohorts": {
+          "non_overlapping_windows": 1,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 0,
+          "average_per_window": {
+            "fitted_gross": 0.06755367451102208,
+            "equal_factor_gross": 0.17736578710442563,
+            "equal_stock_peer_gross": 0.07660336601050283,
+            "fitted_rank_ic": 0.30366300366300364,
+            "fitted_minus_equal_factor_gross": -0.10981211259340355,
+            "fitted_minus_peer_gross": -0.009049691499480747,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.0648847903247447,
+                "equal_factor_net": 0.1744223726366647,
+                "fitted_net_minus_equal_factor_net": -0.10953758231192001,
+                "fitted_net_minus_peer_gross": -0.011718575685758126
+              },
+              "50": {
+                "fitted_net": 0.06221590613846706,
+                "equal_factor_net": 0.17147895816890357,
+                "fitted_net_minus_equal_factor_net": -0.10926305203043651,
+                "fitted_net_minus_peer_gross": -0.014387459872035768
+              },
+              "100": {
+                "fitted_net": 0.056878137765911996,
+                "equal_factor_net": 0.1655921292333813,
+                "fitted_net_minus_equal_factor_net": -0.1087139914674693,
+                "fitted_net_minus_peer_gross": -0.01972522824459083
+              }
+            }
+          }
+        },
+        "labeled_peers": {
+          "non_overlapping_windows": 1,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 1,
+          "average_per_window": {
+            "fitted_gross": 0.08404060373864497,
+            "equal_factor_gross": 0.1663996881836976,
+            "equal_stock_peer_gross": 0.0698359616416978,
+            "fitted_rank_ic": 0.2500686813186813,
+            "fitted_minus_equal_factor_gross": -0.08235908444505263,
+            "fitted_minus_peer_gross": 0.014204642096947176,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.0813305022292985,
+                "equal_factor_net": 0.16348368896323828,
+                "fitted_net_minus_equal_factor_net": -0.08215318673393979,
+                "fitted_net_minus_peer_gross": 0.011494540587600702
+              },
+              "50": {
+                "fitted_net": 0.0786204007199518,
+                "equal_factor_net": 0.16056768974277902,
+                "fitted_net_minus_equal_factor_net": -0.08194728902282722,
+                "fitted_net_minus_peer_gross": 0.008784439078254005
+              },
+              "100": {
+                "fitted_net": 0.07320019770125841,
+                "equal_factor_net": 0.1547356913018605,
+                "fitted_net_minus_equal_factor_net": -0.08153549360060208,
+                "fitted_net_minus_peer_gross": 0.003364236059560613
+              }
+            }
+          }
+        }
+      },
+      "telecom": {
+        "complete_cohorts": {
+          "non_overlapping_windows": 1,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 0,
+          "average_per_window": {
+            "fitted_gross": -0.0050794131961240385,
+            "equal_factor_gross": -0.0050794131961240385,
+            "equal_stock_peer_gross": 0.26832162612252125,
+            "fitted_rank_ic": 0.04999999999999999,
+            "fitted_minus_equal_factor_gross": 0.0,
+            "fitted_minus_peer_gross": -0.2734010393186453,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": -0.0075667146631336335,
+                "equal_factor_net": -0.0075667146631336335,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.2758883407856549
+              },
+              "50": {
+                "fitted_net": -0.01005401613014345,
+                "equal_factor_net": -0.01005401613014345,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.2783756422526647
+              },
+              "100": {
+                "fitted_net": -0.015028619064162752,
+                "equal_factor_net": -0.015028619064162752,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.283350245186684
+              }
+            }
+          }
+        },
+        "labeled_peers": {
+          "non_overlapping_windows": 1,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 0,
+          "average_per_window": {
+            "fitted_gross": -0.0050794131961240385,
+            "equal_factor_gross": -0.0050794131961240385,
+            "equal_stock_peer_gross": 0.26832162612252125,
+            "fitted_rank_ic": 0.04999999999999999,
+            "fitted_minus_equal_factor_gross": 0.0,
+            "fitted_minus_peer_gross": -0.2734010393186453,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": -0.0075667146631336335,
+                "equal_factor_net": -0.0075667146631336335,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.2758883407856549
+              },
+              "50": {
+                "fitted_net": -0.01005401613014345,
+                "equal_factor_net": -0.01005401613014345,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.2783756422526647
+              },
+              "100": {
+                "fitted_net": -0.015028619064162752,
+                "equal_factor_net": -0.015028619064162752,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.283350245186684
+              }
+            }
+          }
+        }
+      }
+    },
+    "windows": [
+      {
+        "signal": "2024-07-01",
+        "entry": "2024-07-02",
+        "exit": "2025-07-07",
+        "training_rows": 1050645,
+        "last_training_label_end": "2023-12-29",
+        "weights": {
+          "cash_quality": 0.15041154377553156,
+          "valuation": 0.21885799607715067,
+          "growth": 0.2620614091320508,
+          "leverage": 0.2209001230043528,
+          "momentum": 0.14776892801091426
+        },
+        "unavailable_outcomes": {
+          "持有期公司行动口径待核": 4,
+          "买入或卖出日缺少可用复权收盘": 3
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 43,
+            "included_cohorts": 42,
+            "labeled_candidates": 497,
+            "candidate_rows": 504,
+            "complete_cohorts": {
+              "fitted_gross": 0.16394106386082355,
+              "equal_factor_gross": 0.21624634362181552,
+              "equal_stock_peer_gross": 0.1015293630643723,
+              "fitted_rank_ic": 0.13663718227366564,
+              "fitted_minus_equal_factor_gross": -0.052305279760991974,
+              "fitted_minus_peer_gross": 0.06241170079645125,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.1610312112011716,
+                  "equal_factor_net": 0.21320572776276103,
+                  "fitted_net_minus_equal_factor_net": -0.052174516561589446,
+                  "fitted_net_minus_peer_gross": 0.05950184813679929
+                },
+                "50": {
+                  "fitted_net": 0.15812135854151954,
+                  "equal_factor_net": 0.21016511190370646,
+                  "fitted_net_minus_equal_factor_net": -0.05204375336218692,
+                  "fitted_net_minus_peer_gross": 0.056591995477147244
+                },
+                "100": {
+                  "fitted_net": 0.15230165322221545,
+                  "equal_factor_net": 0.20408388018559753,
+                  "fitted_net_minus_equal_factor_net": -0.05178222696338208,
+                  "fitted_net_minus_peer_gross": 0.05077229015784315
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.1561980730109755,
+              "equal_factor_gross": 0.20111958106611608,
+              "equal_stock_peer_gross": 0.10040838033722753,
+              "fitted_rank_ic": 0.13709244243557858,
+              "fitted_minus_equal_factor_gross": -0.044921508055140585,
+              "fitted_minus_peer_gross": 0.05578969267374796,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.15330757782844806,
+                  "equal_factor_net": 0.19811678211345085,
+                  "fitted_net_minus_equal_factor_net": -0.04480920428500279,
+                  "fitted_net_minus_peer_gross": 0.05289919749122053
+                },
+                "50": {
+                  "fitted_net": 0.15041708264592057,
+                  "equal_factor_net": 0.19511398316078554,
+                  "fitted_net_minus_equal_factor_net": -0.04469690051486497,
+                  "fitted_net_minus_peer_gross": 0.050008702308693045
+                },
+                "100": {
+                  "fitted_net": 0.14463609228086582,
+                  "equal_factor_net": 0.18910838525545492,
+                  "fitted_net_minus_equal_factor_net": -0.0444722929745891,
+                  "fitted_net_minus_peer_gross": 0.044227711943638295
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 4,
+            "included_cohorts": 4,
+            "labeled_candidates": 45,
+            "candidate_rows": 46,
+            "complete_cohorts": {
+              "fitted_gross": 0.06755367451102208,
+              "equal_factor_gross": 0.17736578710442563,
+              "equal_stock_peer_gross": 0.07660336601050283,
+              "fitted_rank_ic": 0.30366300366300364,
+              "fitted_minus_equal_factor_gross": -0.10981211259340355,
+              "fitted_minus_peer_gross": -0.009049691499480747,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.0648847903247447,
+                  "equal_factor_net": 0.1744223726366647,
+                  "fitted_net_minus_equal_factor_net": -0.10953758231192001,
+                  "fitted_net_minus_peer_gross": -0.011718575685758126
+                },
+                "50": {
+                  "fitted_net": 0.06221590613846706,
+                  "equal_factor_net": 0.17147895816890357,
+                  "fitted_net_minus_equal_factor_net": -0.10926305203043651,
+                  "fitted_net_minus_peer_gross": -0.014387459872035768
+                },
+                "100": {
+                  "fitted_net": 0.056878137765911996,
+                  "equal_factor_net": 0.1655921292333813,
+                  "fitted_net_minus_equal_factor_net": -0.1087139914674693,
+                  "fitted_net_minus_peer_gross": -0.01972522824459083
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.08404060373864497,
+              "equal_factor_gross": 0.1663996881836976,
+              "equal_stock_peer_gross": 0.0698359616416978,
+              "fitted_rank_ic": 0.2500686813186813,
+              "fitted_minus_equal_factor_gross": -0.08235908444505263,
+              "fitted_minus_peer_gross": 0.014204642096947176,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.0813305022292985,
+                  "equal_factor_net": 0.16348368896323828,
+                  "fitted_net_minus_equal_factor_net": -0.08215318673393979,
+                  "fitted_net_minus_peer_gross": 0.011494540587600702
+                },
+                "50": {
+                  "fitted_net": 0.0786204007199518,
+                  "equal_factor_net": 0.16056768974277902,
+                  "fitted_net_minus_equal_factor_net": -0.08194728902282722,
+                  "fitted_net_minus_peer_gross": 0.008784439078254005
+                },
+                "100": {
+                  "fitted_net": 0.07320019770125841,
+                  "equal_factor_net": 0.1547356913018605,
+                  "fitted_net_minus_equal_factor_net": -0.08153549360060208,
+                  "fitted_net_minus_peer_gross": 0.003364236059560613
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 2,
+            "included_cohorts": 2,
+            "labeled_candidates": 9,
+            "candidate_rows": 9,
+            "complete_cohorts": {
+              "fitted_gross": -0.0050794131961240385,
+              "equal_factor_gross": -0.0050794131961240385,
+              "equal_stock_peer_gross": 0.26832162612252125,
+              "fitted_rank_ic": 0.04999999999999999,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.2734010393186453,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.0075667146631336335,
+                  "equal_factor_net": -0.0075667146631336335,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.2758883407856549
+                },
+                "50": {
+                  "fitted_net": -0.01005401613014345,
+                  "equal_factor_net": -0.01005401613014345,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.2783756422526647
+                },
+                "100": {
+                  "fitted_net": -0.015028619064162752,
+                  "equal_factor_net": -0.015028619064162752,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.283350245186684
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": -0.0050794131961240385,
+              "equal_factor_gross": -0.0050794131961240385,
+              "equal_stock_peer_gross": 0.26832162612252125,
+              "fitted_rank_ic": 0.04999999999999999,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.2734010393186453,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": -0.0075667146631336335,
+                  "equal_factor_net": -0.0075667146631336335,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.2758883407856549
+                },
+                "50": {
+                  "fitted_net": -0.01005401613014345,
+                  "equal_factor_net": -0.01005401613014345,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.2783756422526647
+                },
+                "100": {
+                  "fitted_net": -0.015028619064162752,
+                  "equal_factor_net": -0.015028619064162752,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.283350245186684
+                }
+              }
+            }
+          }
+        },
+        "price_source": "训练行情归档的复权序列"
+      },
+      {
+        "signal": "2025-07-07",
+        "entry": "2025-07-08",
+        "exit": "2026-07-09",
+        "training_rows": 1050645,
+        "last_training_label_end": "2023-12-29",
+        "weights": {
+          "cash_quality": 0.15041154377553156,
+          "valuation": 0.21885799607715067,
+          "growth": 0.2620614091320508,
+          "leverage": 0.2209001230043528,
+          "momentum": 0.14776892801091426
+        },
+        "unavailable_outcomes": {
+          "缺少或无法读取同发行人Yahoo及SEC缓存": 443,
+          "发行人或代码有效期未核实": 13,
+          "持有期公司行动口径待核": 1
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 41,
+            "included_cohorts": 0,
+            "labeled_candidates": 40,
+            "candidate_rows": 497,
+            "complete_cohorts": null,
+            "labeled_peers": null
+          },
+          "healthcare": {
+            "candidate_cohorts": 4,
+            "included_cohorts": 0,
+            "labeled_candidates": 29,
+            "candidate_rows": 45,
+            "complete_cohorts": null,
+            "labeled_peers": null
+          },
+          "telecom": {
+            "candidate_cohorts": 1,
+            "included_cohorts": 0,
+            "labeled_candidates": 4,
+            "candidate_rows": 8,
+            "complete_cohorts": null,
+            "labeled_peers": null
+          }
+        },
+        "price_source": "同证券Yahoo复权行情缓存"
+      }
+    ]
+  },
+  "fixed_cached_holdout_sensitivity": {
+    "matched_issuers": 36,
+    "description": "两个留出窗口都在归档名单且有同发行人行情缓存和信号日行情的固定子样本。名单以现有缓存构造，有事后覆盖偏差。两个窗口均重新做同行排序并用同来源复权行情计收益。",
+    "summary": {
+      "all": {
+        "complete_cohorts": {
+          "non_overlapping_windows": 2,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 1,
+          "average_per_window": {
+            "fitted_gross": 0.30857462765982774,
+            "equal_factor_gross": 0.3151017518948128,
+            "equal_stock_peer_gross": 0.4782447499667998,
+            "fitted_rank_ic": -0.23948412698412702,
+            "fitted_minus_equal_factor_gross": -0.006527124234985082,
+            "fitted_minus_peer_gross": -0.16967012230697204,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.30530319109067827,
+                "equal_factor_net": 0.311813997515076,
+                "fitted_net_minus_equal_factor_net": -0.006510806424397719,
+                "fitted_net_minus_peer_gross": -0.1729415588761215
+              },
+              "50": {
+                "fitted_net": 0.30203175452152875,
+                "equal_factor_net": 0.30852624313533883,
+                "fitted_net_minus_equal_factor_net": -0.006494488613810079,
+                "fitted_net_minus_peer_gross": -0.17621299544527103
+              },
+              "100": {
+                "fitted_net": 0.2954888813832295,
+                "equal_factor_net": 0.3019507343758647,
+                "fitted_net_minus_equal_factor_net": -0.006461852992635242,
+                "fitted_net_minus_peer_gross": -0.1827558685835703
+              }
+            }
+          }
+        },
+        "labeled_peers": {
+          "non_overlapping_windows": 2,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 1,
+          "average_per_window": {
+            "fitted_gross": 0.23860369954248964,
+            "equal_factor_gross": 0.24513082377747475,
+            "equal_stock_peer_gross": 0.4049879796862287,
+            "fitted_rank_ic": -0.3098214285714286,
+            "fitted_minus_equal_factor_gross": -0.00652712423498511,
+            "fitted_minus_peer_gross": -0.16638428014373904,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.23550719029363343,
+                "equal_factor_net": 0.24201799671803115,
+                "fitted_net_minus_equal_factor_net": -0.006510806424397719,
+                "fitted_net_minus_peer_gross": -0.16948078939259525
+              },
+              "50": {
+                "fitted_net": 0.23241068104477725,
+                "equal_factor_net": 0.23890516965858732,
+                "fitted_net_minus_equal_factor_net": -0.006494488613810079,
+                "fitted_net_minus_peer_gross": -0.17257729864145144
+              },
+              "100": {
+                "fitted_net": 0.22621766254706466,
+                "equal_factor_net": 0.2326795155396999,
+                "fitted_net_minus_equal_factor_net": -0.006461852992635242,
+                "fitted_net_minus_peer_gross": -0.17877031713916403
+              }
+            }
+          }
+        }
+      },
+      "healthcare": {
+        "complete_cohorts": {
+          "non_overlapping_windows": 2,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 2,
+          "average_per_window": {
+            "fitted_gross": 0.2367827203072003,
+            "equal_factor_gross": 0.2454855526205138,
+            "equal_stock_peer_gross": 0.11889905137668254,
+            "fitted_rank_ic": -0.017261904761904784,
+            "fitted_minus_equal_factor_gross": -0.008702832313313508,
+            "fitted_minus_peer_gross": 0.11788366893051776,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.23369076350643248,
+                "equal_factor_net": 0.24237183873896262,
+                "fitted_net_minus_equal_factor_net": -0.008681075232530144,
+                "fitted_net_minus_peer_gross": 0.11479171212974994
+              },
+              "50": {
+                "fitted_net": 0.23059880670566435,
+                "equal_factor_net": 0.23925812485741127,
+                "fitted_net_minus_equal_factor_net": -0.00865931815174692,
+                "fitted_net_minus_peer_gross": 0.11169975532898181
+              },
+              "100": {
+                "fitted_net": 0.22441489310412832,
+                "equal_factor_net": 0.23303069709430857,
+                "fitted_net_minus_equal_factor_net": -0.008615803990180249,
+                "fitted_net_minus_peer_gross": 0.10551584172744578
+              }
+            }
+          }
+        },
+        "labeled_peers": {
+          "non_overlapping_windows": 2,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 1,
+          "average_per_window": {
+            "fitted_gross": 0.12096198782512207,
+            "equal_factor_gross": 0.12966482013843558,
+            "equal_stock_peer_gross": 0.0934296574453231,
+            "fitted_rank_ic": -0.1472222222222222,
+            "fitted_minus_equal_factor_gross": -0.008702832313313508,
+            "fitted_minus_peer_gross": 0.027532330379798978,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.11815958285555928,
+                "equal_factor_net": 0.12684065808808964,
+                "fitted_net_minus_equal_factor_net": -0.008681075232530366,
+                "fitted_net_minus_peer_gross": 0.024729925410236178
+              },
+              "50": {
+                "fitted_net": 0.11535717788599631,
+                "equal_factor_net": 0.12401649603774345,
+                "fitted_net_minus_equal_factor_net": -0.008659318151747142,
+                "fitted_net_minus_peer_gross": 0.021927520440673212
+              },
+              "100": {
+                "fitted_net": 0.10975236794687082,
+                "equal_factor_net": 0.11836817193705129,
+                "fitted_net_minus_equal_factor_net": -0.00861580399018047,
+                "fitted_net_minus_peer_gross": 0.016322710501547724
+              }
+            }
+          }
+        }
+      },
+      "telecom": {
+        "complete_cohorts": {
+          "non_overlapping_windows": 2,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 0,
+          "average_per_window": {
+            "fitted_gross": 0.522292643825033,
+            "equal_factor_gross": 0.522292643825033,
+            "equal_stock_peer_gross": 1.3138603860476135,
+            "fitted_rank_ic": -0.5,
+            "fitted_minus_equal_factor_gross": 0.0,
+            "fitted_minus_peer_gross": -0.7915677422225804,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.5184869122154705,
+                "equal_factor_net": 0.5184869122154705,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.795373473832143
+              },
+              "50": {
+                "fitted_net": 0.514681180605908,
+                "equal_factor_net": 0.514681180605908,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.7991792054417055
+              },
+              "100": {
+                "fitted_net": 0.5070697173867826,
+                "equal_factor_net": 0.5070697173867826,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.8067906686608308
+              }
+            }
+          }
+        },
+        "labeled_peers": {
+          "non_overlapping_windows": 2,
+          "windows_beating_equal_factor": 0,
+          "windows_beating_peer_after_50bps": 0,
+          "average_per_window": {
+            "fitted_gross": 0.522292643825033,
+            "equal_factor_gross": 0.522292643825033,
+            "equal_stock_peer_gross": 1.3138603860476135,
+            "fitted_rank_ic": -0.5,
+            "fitted_minus_equal_factor_gross": 0.0,
+            "fitted_minus_peer_gross": -0.7915677422225804,
+            "cost_sensitivity": {
+              "25": {
+                "fitted_net": 0.5184869122154705,
+                "equal_factor_net": 0.5184869122154705,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.795373473832143
+              },
+              "50": {
+                "fitted_net": 0.514681180605908,
+                "equal_factor_net": 0.514681180605908,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.7991792054417055
+              },
+              "100": {
+                "fitted_net": 0.5070697173867826,
+                "equal_factor_net": 0.5070697173867826,
+                "fitted_net_minus_equal_factor_net": 0.0,
+                "fitted_net_minus_peer_gross": -0.8067906686608308
+              }
+            }
+          }
+        }
+      }
+    },
+    "windows": [
+      {
+        "signal": "2024-07-01",
+        "entry": "2024-07-02",
+        "exit": "2025-07-07",
+        "training_rows": 1050645,
+        "last_training_label_end": "2023-12-29",
+        "weights": {
+          "cash_quality": 0.15041154377553156,
+          "valuation": 0.21885799607715067,
+          "growth": 0.2620614091320508,
+          "leverage": 0.2209001230043528,
+          "momentum": 0.14776892801091426
+        },
+        "unavailable_outcomes": {},
+        "results": {
+          "all": {
+            "candidate_cohorts": 4,
+            "included_cohorts": 4,
+            "labeled_candidates": 36,
+            "candidate_rows": 36,
+            "complete_cohorts": {
+              "fitted_gross": 0.2750677489845929,
+              "equal_factor_gross": 0.28812199745456313,
+              "equal_stock_peer_gross": 0.2402042585434488,
+              "fitted_rank_ic": -0.23214285714285715,
+              "fitted_minus_equal_factor_gross": -0.01305424846997022,
+              "fitted_minus_peer_gross": 0.03486349044114412,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.27188007961213145,
+                  "equal_factor_net": 0.2849016924609269,
+                  "fitted_net_minus_equal_factor_net": -0.013021612848795439,
+                  "fitted_net_minus_peer_gross": 0.031675821068682664
+                },
+                "50": {
+                  "fitted_net": 0.26869241023966994,
+                  "equal_factor_net": 0.2816813874672903,
+                  "fitted_net_minus_equal_factor_net": -0.01298897722762038,
+                  "fitted_net_minus_peer_gross": 0.028488151696221153
+                },
+                "100": {
+                  "fitted_net": 0.2623170714947469,
+                  "equal_factor_net": 0.27524077748001763,
+                  "fitted_net_minus_equal_factor_net": -0.012923705985270706,
+                  "fitted_net_minus_peer_gross": 0.022112812951298133
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.2750677489845929,
+              "equal_factor_gross": 0.28812199745456313,
+              "equal_stock_peer_gross": 0.2402042585434488,
+              "fitted_rank_ic": -0.23214285714285715,
+              "fitted_minus_equal_factor_gross": -0.01305424846997022,
+              "fitted_minus_peer_gross": 0.03486349044114412,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.27188007961213145,
+                  "equal_factor_net": 0.2849016924609269,
+                  "fitted_net_minus_equal_factor_net": -0.013021612848795439,
+                  "fitted_net_minus_peer_gross": 0.031675821068682664
+                },
+                "50": {
+                  "fitted_net": 0.26869241023966994,
+                  "equal_factor_net": 0.2816813874672903,
+                  "fitted_net_minus_equal_factor_net": -0.01298897722762038,
+                  "fitted_net_minus_peer_gross": 0.028488151696221153
+                },
+                "100": {
+                  "fitted_net": 0.2623170714947469,
+                  "equal_factor_net": 0.27524077748001763,
+                  "fitted_net_minus_equal_factor_net": -0.012923705985270706,
+                  "fitted_net_minus_peer_gross": 0.022112812951298133
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 3,
+            "included_cohorts": 3,
+            "labeled_candidates": 25,
+            "candidate_rows": 25,
+            "complete_cohorts": {
+              "fitted_gross": 0.13479934606469196,
+              "equal_factor_gross": 0.15220501069131895,
+              "equal_stock_peer_gross": 0.03625909275574151,
+              "fitted_rank_ic": 0.08571428571428574,
+              "fitted_minus_equal_factor_gross": -0.017405664626626988,
+              "fitted_minus_peer_gross": 0.09854025330895044,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.1319623476995302,
+                  "equal_factor_net": 0.1493244981645907,
+                  "fitted_net_minus_equal_factor_net": -0.01736215046506051,
+                  "fitted_net_minus_peer_gross": 0.09570325494378867
+                },
+                "50": {
+                  "fitted_net": 0.12912534933436848,
+                  "equal_factor_net": 0.14644398563786232,
+                  "fitted_net_minus_equal_factor_net": -0.01731863630349384,
+                  "fitted_net_minus_peer_gross": 0.09286625657862696
+                },
+                "100": {
+                  "fitted_net": 0.12345135260404505,
+                  "equal_factor_net": 0.14068296058440577,
+                  "fitted_net_minus_equal_factor_net": -0.01723160798036072,
+                  "fitted_net_minus_peer_gross": 0.08719225984830353
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.13479934606469196,
+              "equal_factor_gross": 0.15220501069131895,
+              "equal_stock_peer_gross": 0.03625909275574151,
+              "fitted_rank_ic": 0.08571428571428574,
+              "fitted_minus_equal_factor_gross": -0.017405664626626988,
+              "fitted_minus_peer_gross": 0.09854025330895044,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.1319623476995302,
+                  "equal_factor_net": 0.1493244981645907,
+                  "fitted_net_minus_equal_factor_net": -0.01736215046506051,
+                  "fitted_net_minus_peer_gross": 0.09570325494378867
+                },
+                "50": {
+                  "fitted_net": 0.12912534933436848,
+                  "equal_factor_net": 0.14644398563786232,
+                  "fitted_net_minus_equal_factor_net": -0.01731863630349384,
+                  "fitted_net_minus_peer_gross": 0.09286625657862696
+                },
+                "100": {
+                  "fitted_net": 0.12345135260404505,
+                  "equal_factor_net": 0.14068296058440577,
+                  "fitted_net_minus_equal_factor_net": -0.01723160798036072,
+                  "fitted_net_minus_peer_gross": 0.08719225984830353
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 1,
+            "included_cohorts": 1,
+            "labeled_candidates": 4,
+            "candidate_rows": 4,
+            "complete_cohorts": {
+              "fitted_gross": 0.6958729577442957,
+              "equal_factor_gross": 0.6958729577442957,
+              "equal_stock_peer_gross": 0.8819430679200219,
+              "fitted_rank_ic": -0.5,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.18607011017572617,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.691633275349935,
+                  "equal_factor_net": 0.691633275349935,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.19030979257008684
+                },
+                "50": {
+                  "fitted_net": 0.6873935929555741,
+                  "equal_factor_net": 0.6873935929555741,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.19454947496444774
+                },
+                "100": {
+                  "fitted_net": 0.6789142281668528,
+                  "equal_factor_net": 0.6789142281668528,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.2030288397531691
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.6958729577442957,
+              "equal_factor_gross": 0.6958729577442957,
+              "equal_stock_peer_gross": 0.8819430679200219,
+              "fitted_rank_ic": -0.5,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.18607011017572617,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.691633275349935,
+                  "equal_factor_net": 0.691633275349935,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.19030979257008684
+                },
+                "50": {
+                  "fitted_net": 0.6873935929555741,
+                  "equal_factor_net": 0.6873935929555741,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.19454947496444774
+                },
+                "100": {
+                  "fitted_net": 0.6789142281668528,
+                  "equal_factor_net": 0.6789142281668528,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.2030288397531691
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "signal": "2025-07-07",
+        "entry": "2025-07-08",
+        "exit": "2026-07-09",
+        "training_rows": 1050645,
+        "last_training_label_end": "2023-12-29",
+        "weights": {
+          "cash_quality": 0.15041154377553156,
+          "valuation": 0.21885799607715067,
+          "growth": 0.2620614091320508,
+          "leverage": 0.2209001230043528,
+          "momentum": 0.14776892801091426
+        },
+        "unavailable_outcomes": {
+          "持有期公司行动口径待核": 1
+        },
+        "results": {
+          "all": {
+            "candidate_cohorts": 4,
+            "included_cohorts": 4,
+            "labeled_candidates": 35,
+            "candidate_rows": 36,
+            "complete_cohorts": {
+              "fitted_gross": 0.34208150633506257,
+              "equal_factor_gross": 0.34208150633506257,
+              "equal_stock_peer_gross": 0.7162852413901507,
+              "fitted_rank_ic": -0.24682539682539686,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.37420373505508814,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.3387263025692251,
+                  "equal_factor_net": 0.3387263025692251,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.3775589388209256
+                },
+                "50": {
+                  "fitted_net": 0.33537109880338734,
+                  "equal_factor_net": 0.33537109880338734,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.38091414258676337
+                },
+                "100": {
+                  "fitted_net": 0.32866069127171205,
+                  "equal_factor_net": 0.32866069127171205,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.38762455011843866
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.20213965010038637,
+              "equal_factor_gross": 0.20213965010038637,
+              "equal_stock_peer_gross": 0.5697717008290086,
+              "fitted_rank_ic": -0.38750000000000007,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.36763205072862226,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.1991343009751354,
+                  "equal_factor_net": 0.1991343009751354,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.37063739985387323
+                },
+                "50": {
+                  "fitted_net": 0.19612895184988433,
+                  "equal_factor_net": 0.19612895184988433,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.3736427489791243
+                },
+                "100": {
+                  "fitted_net": 0.1901182535993824,
+                  "equal_factor_net": 0.1901182535993824,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.37965344722962624
+                }
+              }
+            }
+          },
+          "healthcare": {
+            "candidate_cohorts": 3,
+            "included_cohorts": 3,
+            "labeled_candidates": 24,
+            "candidate_rows": 25,
+            "complete_cohorts": {
+              "fitted_gross": 0.33876609454970863,
+              "equal_factor_gross": 0.33876609454970863,
+              "equal_stock_peer_gross": 0.20153900999762356,
+              "fitted_rank_ic": -0.12023809523809531,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": 0.13722708455208507,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.33541917931333454,
+                  "equal_factor_net": 0.33541917931333454,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.13388016931571098
+                },
+                "50": {
+                  "fitted_net": 0.33207226407696,
+                  "equal_factor_net": 0.33207226407696,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.13053325407933644
+                },
+                "100": {
+                  "fitted_net": 0.3253784336042116,
+                  "equal_factor_net": 0.3253784336042116,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": 0.12383942360658803
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.1071246295855522,
+              "equal_factor_gross": 0.1071246295855522,
+              "equal_stock_peer_gross": 0.15060022213490468,
+              "fitted_rank_ic": -0.38015873015873014,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -0.043475592549352474,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.10435681801158836,
+                  "equal_factor_net": 0.10435681801158836,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.04624340412331632
+                },
+                "50": {
+                  "fitted_net": 0.10158900643762436,
+                  "equal_factor_net": 0.10158900643762436,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.049011215697280314
+                },
+                "100": {
+                  "fitted_net": 0.09605338328969659,
+                  "equal_factor_net": 0.09605338328969659,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -0.054546838845208084
+                }
+              }
+            }
+          },
+          "telecom": {
+            "candidate_cohorts": 1,
+            "included_cohorts": 1,
+            "labeled_candidates": 4,
+            "candidate_rows": 4,
+            "complete_cohorts": {
+              "fitted_gross": 0.3487123299057704,
+              "equal_factor_gross": 0.3487123299057704,
+              "equal_stock_peer_gross": 1.745777704175205,
+              "fitted_rank_ic": -0.5,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -1.3970653742694346,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.345340549081006,
+                  "equal_factor_net": 0.345340549081006,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -1.400437155094199
+                },
+                "50": {
+                  "fitted_net": 0.34196876825624156,
+                  "equal_factor_net": 0.34196876825624156,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -1.4038089359189634
+                },
+                "100": {
+                  "fitted_net": 0.33522520660671273,
+                  "equal_factor_net": 0.33522520660671273,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -1.4105524975684922
+                }
+              }
+            },
+            "labeled_peers": {
+              "fitted_gross": 0.3487123299057704,
+              "equal_factor_gross": 0.3487123299057704,
+              "equal_stock_peer_gross": 1.745777704175205,
+              "fitted_rank_ic": -0.5,
+              "fitted_minus_equal_factor_gross": 0.0,
+              "fitted_minus_peer_gross": -1.3970653742694346,
+              "cost_sensitivity": {
+                "25": {
+                  "fitted_net": 0.345340549081006,
+                  "equal_factor_net": 0.345340549081006,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -1.400437155094199
+                },
+                "50": {
+                  "fitted_net": 0.34196876825624156,
+                  "equal_factor_net": 0.34196876825624156,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -1.4038089359189634
+                },
+                "100": {
+                  "fitted_net": 0.33522520660671273,
+                  "equal_factor_net": 0.33522520660671273,
+                  "fitted_net_minus_equal_factor_net": 0.0,
+                  "fitted_net_minus_peer_gross": -1.4105524975684922
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "latest_independent_window_progress": {
+    "first_post_archive_signal": "2025-12-05",
+    "next_session_entry": "2025-12-08",
+    "completed_sessions_after_entry": 250,
+    "price_calendar_last_close": "2026-12-07",
+    "full_252_session_window_exists_on_calendar": false,
+    "evaluation": "前一版归档结束后采集的真正新一年度窗口需要另行评分；此处仅报告快照日历的成熟度。"
+  },
+  "limitations": [
+    "历史价格和证券身份档案覆盖有选择性。归档因子行原本也要求63个交易日可比结果，排除了部分停牌或退市情形。年度退出缺失时不能等同零收益。",
+    "一年期回放使用已存在的归档历史。窗口不重叠不保证市场表现统计独立，没有使用这次结果重新选择权重、门槛或交易规则。",
+    "以同行替代市场指数，历史SIC同行组不完全等于实时选出的业务同行。样本是美股美元，不能直接外推澳股通信或其他市场。",
+    "只检验相对排名，前20%筛选是统一的对照定义，不能当成已经发布的买卖信号，也不能用假设成本下的历史结果承诺未来表现。"
+  ]
+}
