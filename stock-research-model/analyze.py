@@ -3,16 +3,20 @@
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 from berkshire_disclosures import disclosure_review, identity_schema, render_disclosures
 from peer_analysis import MIN_PEERS_FOR_DIRECTION, peer_sensitivity, rank_contribution, score_bounds
+from quote_snapshot import QuoteSnapshots
+from sec_snapshot import SecSnapshots
 from signal_monitor import record_check
-from source_audit import evidence_schema, issuer_key, nonrecurring_receipts, reconcile, render_audit
+from source_audit import check_companyfacts, evidence_schema, issuer_key, nonrecurring_receipts, reconcile, render_audit
 from value_investing import render_value_review, value_evidence_schema, value_review
 from valuation_position import (
     DEFAULT_ENTRY_YIELD, amount, entry_valuation, position_scenarios, render_entry_valuation, render_position,
@@ -25,6 +29,8 @@ FITTED_MODEL = ROOT / "训练结果-100万条.json"
 ANNUAL_VALIDATION = ROOT / "一年期信号验证.json"
 HEALTHCARE_ANNUAL_MODEL = ROOT / "训练结果-美股医疗一年期.json"
 HEALTHCARE_ANNUAL_CONFIG = ROOT / "美股医疗一年期评分.json"
+SEC_CACHE = ROOT / "SEC缓存"
+QUOTE_CACHE = ROOT / "行情缓存"
 HEALTHCARE_ANNUAL_MODES = ("equal", "legacy")
 HEALTHCARE_ANNUAL_LABELS = {"equal": "五因子等权", "legacy": "旧权重", "annual_candidate": "252 日新权重（观察）"}
 # Keep the original values for the training scripts' manual benchmark.
@@ -39,8 +45,8 @@ CURRENCY = re.compile("[A-Z]{3}").fullmatch
 MODEL_SECTORS = ("healthcare", "telecom", "financial", "other", "unknown")
 US_EXCHANGES = {"NYSE", "NASDAQ", "AMEX", "NYSEAMERICAN"}
 SIGNAL_THRESHOLDS = {"healthcare": (70, 30), "other": (80, 20)}
-SIGNAL_POLICY_REVISION = 3
-VALUE_REVIEW_POLICY_REVISION = 4
+SIGNAL_POLICY_REVISION = 5
+DECISION_ACTIONS = dict(buy="买入", hold="持有", sell="卖出", observe="观望", insufficient="证据不足")
 MAX_PEERS = 12
 MAX_STANDALONE_LEVERAGE = 3.0
 # A reviewed action is enabled only by an explicit None entry.
@@ -74,7 +80,7 @@ def fitted_weights():
     return checked_weights(by_factor, FITTED_MODEL.name)
 
 
-def healthcare_annual_mode(row, sector, override):
+def healthcare_annual_mode(row, sector, override, allow_observation_weights=False):
     exchange = row["ticker"].partition(":")[0].upper()
     if sector != "healthcare" or exchange not in US_EXCHANGES or row["quote_currency"] != "USD":
         return None
@@ -86,16 +92,21 @@ def healthcare_annual_mode(row, sector, override):
             mode = "equal"
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise ValueError(f"无法读取 {HEALTHCARE_ANNUAL_CONFIG.name} 的主评分设置。") from error
-    if mode not in HEALTHCARE_ANNUAL_MODES:
+    if mode not in HEALTHCARE_ANNUAL_MODES and not (mode == "annual_candidate" and allow_observation_weights):
         raise ValueError(f"{HEALTHCARE_ANNUAL_CONFIG.name} 的 active 须为 equal 或 legacy。")
     return mode
 
 
-def healthcare_annual_scoring(mode, close_date, legacy_weights, ranks=None, vectors=None):
+def annual_weight_profiles(close_date, legacy_weights, *, historical=False):
     profiles = {
         "equal": (EQUAL_WEIGHTS, None),
         "legacy": (legacy_weights, None),
     }
+    if historical:
+        phases = json.loads(FITTED_MODEL.read_text(encoding="utf-8"))["phase_bounds"]
+        training_end = next(day(end) for name, _, end in phases if name == "train")
+        if day(close_date) <= training_end:
+            profiles["legacy"] = (None, "评分日需晚于旧权重的训练标签截止日。")
     try:
         result = json.loads(HEALTHCARE_ANNUAL_MODEL.read_text(encoding="utf-8"))
         candidate = result["prospective_candidate"]
@@ -111,7 +122,10 @@ def healthcare_annual_scoring(mode, close_date, legacy_weights, ranks=None, vect
             profiles["annual_candidate"] = (weights, None)
     except (OSError, ValueError, KeyError, TypeError):
         profiles["annual_candidate"] = (None, "未读到可用的 252 日训练权重。")
+    return profiles
 
+
+def healthcare_annual_scoring(mode, close_date, profiles, ranks=None, vectors=None):
     comparison = {}
     for name, (weights, unavailable) in profiles.items():
         item = dict(weights=dict(zip(FACTORS, weights)) if weights else None, score=None)
@@ -143,7 +157,7 @@ def format_healthcare_annual(scoring):
         else:
             value_text = item.get("reason", "需要完整同行样本")
         lines.append(f"| {HEALTHCARE_ANNUAL_LABELS[name]} | {value_text} |")
-    lines.extend(["", "三套权重在同一批同行上比较。新权重用于并行观察，定时方向提醒采用独立的信号验证规则。"])
+    lines.extend(["", "报告、提醒和回放采用同一决策规则。三套权重在同一批同行上比较。"])
     return "\n".join(lines)
 
 
@@ -202,7 +216,7 @@ def combine_scores(ranks, weights):
                 equal_score=math.fsum(ranks) / len(ranks))
 
 
-def score(group, *, annual_mode=None):
+def score(group, *, annual_mode=None, historical=False):
     def listing(row):
         return row["ticker"].upper().replace("-", ".")
     def market(row):
@@ -211,11 +225,12 @@ def score(group, *, annual_mode=None):
 
     target, first = group[0]
     target_issuer = issuer_key(target)
+    legacy_weights = fitted_weights()
+    profiles = annual_weight_profiles(target["close_date"], legacy_weights, historical=historical) if annual_mode else {}
+    weights = profiles[annual_mode][0] if annual_mode else legacy_weights
     if not (target_issuer and target["comparable"] and first[-2]):
-        observation = healthcare_annual_scoring(annual_mode, target["close_date"], fitted_weights()) if annual_mode else None
+        observation = healthcare_annual_scoring(annual_mode, target["close_date"], profiles) if annual_mode else None
         return "目标身份、同行口径或行情日期未核齐，评分条件未满足。", None, observation
-    weights = fitted_weights()
-    display_weights = EQUAL_WEIGHTS if annual_mode == "equal" else weights
     peer_group = target.get("peer_group", "").strip().casefold()
     peers = [(issuer_key(r), r, v) for r, v in group[1:] if r["comparable"] and v[-2]
              and r["close_date"] == target["close_date"] and market(r) == market(target)
@@ -231,18 +246,21 @@ def score(group, *, annual_mode=None):
     common = len(complete) >= 3 and None not in vectors[0]
     result = None
     table, scores = ["| 因子 | 分数 | 有效样本 | 权重 |", "|---|---:|---:|---:|"], []
-    for (label, _), weight, (target_value, *others) in zip(FACTORS.values(), display_weights, zip(*(complete if common else vectors))):
+    for (label, _), weight, (target_value, *others) in zip(FACTORS.values(), weights or (None,) * len(FACTORS),
+                                                         zip(*(complete if common else vectors))):
         valid = [p for p in others if p is not None]
         rank = percentile(target_value, valid) if target_value is not None and len(valid) >= 2 else None
         scores.append(rank)
-        table.append(f"| {label} | {f'{rank:.1f}' if rank is not None else '待评'} | {len(valid)+(target_value is not None)} | {weight:.2%} |")
+        weight_text = f"{weight:.2%}" if weight is not None else "—"
+        table.append(f"| {label} | {f'{rank:.1f}' if rank is not None else '待评'} | {len(valid)+(target_value is not None)} | {weight_text} |")
     summary = "五因子综合分需要至少三家（含目标）的完整共同样本。"
-    if common:
+    if common and weights is not None:
         identities = {r["ticker"]: issuer_key(r) for r, v in eligible if None not in v[-1]}
         tickers = list(identities)
         sensitivity = peer_sensitivity(complete[0], list(zip(tickers[1:], complete[1:])), weights)
         result = dict(**combine_scores(scores, weights), **sensitivity, peers=tickers,
                       peer_issuers=identities,
+                      active_mode=annual_mode,
                       peer_group=target.get("peer_group", "").strip(),
                       weights=dict(zip(FACTORS, weights)))
         summary = f"完整同行 {len(complete)-1} 家。"
@@ -250,6 +268,8 @@ def score(group, *, annual_mode=None):
             summary = (f"拟合权重 **{result['score']:.1f}/100**，等权 **{result['equal_score']:.1f}/100**，" + summary)
         if not sensitivity["peer_coverage"]["sufficient"] or not peer_group:
             summary += " 同行覆盖或细分行业定义不足，评分供观察。"
+    elif common:
+        summary = "所选权重在该日期尚不可用。"
     elif annual_mode is None:
         bounds = score_bounds(vectors[0], vectors[1:], weights)
         if bounds is not None and bounds["high"] - bounds["low"] < 100 - 1e-9:
@@ -262,7 +282,7 @@ def score(group, *, annual_mode=None):
                for r, _ in eligible]
     observation = None
     if annual_mode:
-        observation = healthcare_annual_scoring(annual_mode, target["close_date"], weights,
+        observation = healthcare_annual_scoring(annual_mode, target["close_date"], profiles,
                                                 ranks=scores if common else None, vectors=vectors)
         observation["peer_issuers"] = result["peer_issuers"] if result else {}
         basis = "得分表示本组同行中的相对位置。范围按缺失项目的所有可能排名计算。"
@@ -271,15 +291,16 @@ def score(group, *, annual_mode=None):
     return "\n".join([f"比较日 {target['close_date']}。", "", *table, "", summary, basis, "", *sources]), result, observation
 
 
-def threshold_action(sector, ranking, cash_flow, growth):
+def threshold_action(sector, ranking, cash_flow, growth, mode=None):
     high, low = SIGNAL_THRESHOLDS[sector]
     weighted, equal = ranking["score"], ranking["equal_score"]
+    label = HEALTHCARE_ANNUAL_LABELS.get(mode, "拟合权重")
     if weighted >= high and equal >= 50 and cash_flow > 0 and growth > 0:
-        return "买入", f"拟合分达到 {high} 分，等权至少 50 分，且 TTM 自由现金流和报告营收同比均为正。"
+        return "买入", f"{label}评分达到 {high} 分，等权至少 50 分，且 TTM 自由现金流和报告营收同比均为正。"
     weaknesses = "、".join(label for label, applies in (
         ("TTM 自由现金流非正", cash_flow <= 0), ("报告营收同比下滑", growth < 0)) if applies)
     if weighted <= low and equal <= 50 and weaknesses:
-        return "卖出", f"拟合分在 {low} 分及以下，等权至多 50 分，且出现{weaknesses}。"
+        return "卖出", f"{label}评分在 {low} 分及以下，等权至多 50 分，且出现{weaknesses}。"
     return "持有", "目前未达到候选买入或卖出的评分和财务条件。"
 
 
@@ -304,7 +325,7 @@ def screen_signal(report, ranking, cash_flow):
         return dict(signal, reason="该行业或行业口径未通过现有模型的适用性核对，继续观望。")
     if ranking is None:
         return dict(signal, reason="需要至少三家同日收盘、五项数据齐全的可比发行人。")
-    action, reason = threshold_action(sector, ranking, cash_flow, row["reported_growth"])
+    action, reason = threshold_action(sector, ranking, cash_flow, row["reported_growth"], ranking.get("active_mode"))
     return dict(signal, action=action, reason=reason, qualified=True)
 
 
@@ -312,14 +333,13 @@ def operation_signal(report, ranking, cash_flow, audit=None, position=None, valu
     signal = screen_signal(report, ranking, cash_flow)
     sector = signal["sector"]
     candidate = signal["action"]
-    revision = VALUE_REVIEW_POLICY_REVISION if value is not None else SIGNAL_POLICY_REVISION
-    signal.update(policy_revision=revision, candidate_action=candidate,
+    signal.update(policy_revision=SIGNAL_POLICY_REVISION, candidate_action=candidate,
                   peer_stable=None, action="持有")
     if not signal["qualified"]:
         return signal
     growth = report["target"]["reported_growth"]
     checks = [
-        dict(check, action=threshold_action(sector, check, cash_flow, growth)[0])
+        dict(check, action=threshold_action(sector, check, cash_flow, growth, ranking.get("active_mode"))[0])
         for check in ranking.get("peer_checks", [])
     ]
     signal["peer_checks"] = checks
@@ -366,6 +386,22 @@ def position_allows_increase(position):
             and position.get("cash_sufficient") is not False)
 
 
+def decision(action, method, reason, *, label=None, confidence="fundamental"):
+    return dict(action=action, label=label or DECISION_ACTIONS[action], method=method,
+                reason=reason, confidence=confidence)
+
+
+def apply_decision(signal, result):
+    signal["peer_action"] = signal["action"]
+    signal["peer_reason"] = signal["reason"]
+    signal["peer_qualified"] = signal["qualified"]
+    signal["action"] = DECISION_ACTIONS[result["action"]]
+    signal["reason"] = result["reason"]
+    signal["qualified"] = result["confidence"] != "unverified"
+    signal["decision"] = result
+    signal["research_decision"] = dict(action=result["label"], method=result["method"], reason=result["reason"])
+
+
 def research_decision(signal, cutoff, *, row=None, assessment=None, audit=None, entry=None,
                       fcf_deduction=0, position=None, value=None):
     """Give a company-level research decision when no directional peer signal is verified."""
@@ -376,49 +412,63 @@ def research_decision(signal, cutoff, *, row=None, assessment=None, audit=None, 
 
     if signal["action"] == "买入":
         choice = "分批加仓" if has_position else "分批买入"
-        return dict(action=choice, method="同行模型", reason=signal["reason"])
+        return decision("buy", "同行模型", signal["reason"], label=choice, confidence="verified")
     if signal["action"] == "卖出" and has_position is not False:
-        return dict(action="复核减仓", method="同行模型", reason=signal["reason"])
+        return decision("sell", "同行模型", signal["reason"], label="复核减仓", confidence="verified")
     if row is None:
-        return dict(action="观望", method="资料核对", reason=signal["reason"])
+        return decision("insufficient", "资料核对", signal["reason"], confidence="unverified")
     if signal["sector"] in {"financial", "unknown"}:
-        return dict(action="观望", method="财报复核", reason="此类业务需使用适用的资本和盈利指标。")
+        return decision("insufficient", "财报复核", "此类业务需使用适用的资本和盈利指标。",
+                        confidence="unverified")
 
     checks = audit["components"]
     reconciled = {metric for metric, item in checks.items() if item["status"] == "reconciled"}
     cash_flow, _, _, _, _, quoted, _ = assessment
     method = "公司基本面"
     if (cash_flow is None or not {"ocf", "capex"} <= reconciled or not issuer_key(row)
-            or not quoted or not 0 <= (cutoff - day(row["period_end"])).days <= 270):
-        return dict(action="观望", method=method, reason="先核对最新财报、现金流或有效报价，再决定是否调仓。")
+            or not quoted or not 0 <= (cutoff - day(row["period_end"])).days <= 270
+            or not day(row["published_on"]) <= day(row["available_on"]) <= day(row["close_date"])):
+        return decision("insufficient", method, "待核对可用于该报价时点的财报、现金流或有效报价。",
+                        confidence="unverified")
 
     cash_flow -= fcf_deduction
     growth = row["reported_growth"]
     growth_known = type(growth) in (int, float) and math.isfinite(growth)
     if cash_flow <= 0:
         if growth_known and growth < 0 and has_position is not False:
-            return dict(action="复核减仓", method=method, reason="过去十二个月自由现金流非正，报告营收同比下降。")
-        return dict(action="观望", method=method, reason="自由现金流非正，等经营现金流与资本开支改善。")
+            return decision("sell", method, "过去十二个月自由现金流非正，报告营收同比下降。", label="复核减仓")
+        return decision("observe", method, "自由现金流非正，等经营现金流与资本开支改善。")
 
-    if has_position is None:
-        hold = "已有仓位继续持有，暂不加仓"
-    else:
-        hold = "持有，暂不加仓" if has_position else "观望"
-    status = dict(action=hold, method=method)
+    hold_action = "observe" if has_position is False else "hold"
+    hold_label = {None: "已有仓位可持有，暂不加仓", True: "持有，暂不加仓", False: "观望"}[has_position]
     if entry["status"] == "ready" and not entry["meets_yield"]:
         note = (f"现金流为正，按估值口径计算的自由现金流收益率 {entry['current_yield']:.2%}，"
                 f"低于本次 {entry['required_yield']:.2%} 的研究假设。")
-        return dict(status, reason=note)
+        return decision(hold_action, method, note, label=hold_label)
     exclusions = set(row["rank_exclusions"])
     leverage = ratio(row["net_debt"], row["ebitda"])
     if (entry["status"] != "ready" or not {"net_debt", "shares_m"} <= reconciled
-            or not growth_known or growth <= 0 or leverage is None or leverage > MAX_STANDALONE_LEVERAGE
+            or not growth_known or leverage is None
             or exclusions & {"growth", "leverage"} or ("cash_quality" in exclusions and fcf_deduction <= 0)):
-        return dict(status, reason="现金流为正。加仓前仍需核对持续增长、现金流口径、估值与债务。")
+        return decision("insufficient", method, "现金流为正。待核对持续增长、现金流口径、估值与债务。",
+                        confidence="unverified")
+    if growth <= 0 or leverage > MAX_STANDALONE_LEVERAGE:
+        return decision(hold_action, method, "营收增长或净债务/EBITDA 未达到追加门槛。", label=hold_label)
     if not position_allows_increase(position):
-        return dict(status, reason="已达到估值条件，当前快照的现金或仓位上限限制追加。")
+        return decision(hold_action, method, "已达到估值条件，当前快照的现金或仓位上限限制追加。",
+                        label=hold_label)
     if value is not None and value["status"] != "passed":
-        return dict(status, method="巴菲特价值投资复核", reason=value["reason"])
+        if value.get("assessment") == "insufficient":
+            return decision("insufficient", "巴菲特价值投资复核", value["reason"], confidence="unverified")
+        return decision(hold_action, "巴菲特价值投资复核", value["reason"], label=hold_label)
+    # A consistently weak rank on a sufficiently broad cohort can veto a
+    # fundamental entry. A thin cohort cannot determine the action on its own.
+    peer_checks = signal.get("peer_checks", [])
+    if (signal.get("active_mode") in HEALTHCARE_ANNUAL_LABELS and signal.get("score") is not None
+            and signal["score"] < 50 and signal.get("peer_coverage", {}).get("sufficient")
+            and signal.get("peer_group") and peer_checks and all(check["score"] < 50 for check in peer_checks)):
+        return decision(hold_action, "公司基本面与同行评分",
+                        "估值通过，但主权重得分低于同行中位线，移除同行后仍一致。", label=hold_label)
     choice = "可考虑分批加仓" if has_position is True else "可考虑分批买入"
     note = (f"已达到 {entry['required_yield']:.2%} 的研究估值条件，报告营收增长，"
             f"净债务/EBITDA 为 {leverage:.1f} 倍。")
@@ -427,7 +477,7 @@ def research_decision(signal, cutoff, *, row=None, assessment=None, audit=None, 
     if value is not None:
         method = "公司基本面与价值投资复核"
         note += value["reason"]
-    return dict(action=choice, method=method, reason=note)
+    return decision("buy", method, note, label=choice)
 
 
 def annual_evidence(ticker, sector):
@@ -453,29 +503,50 @@ def annual_evidence(ticker, sector):
 
 
 def render_result(report, cutoff, ticker="", *, portfolio=None, add_amount=None, max_weight=None,
-                  sec_facts=None, entry_yield=None, fcf_deduction=None, healthcare_annual_weights=None):
+                  sec_facts=None, sec_peer_facts=None, sec_provenance=None, quote_checks=None,
+                  entry_yield=None, fcf_deduction=None, healthcare_annual_weights=None,
+                  allow_observation_weights=False, require_industry=True):
     narrative, row = report["narrative"].strip(), report["target"]
     if not any(PUBLIC(url) for url in re.findall(r"https://[^\s<>)\]]+", narrative)):
         raise ValueError("AI 未提供可追溯的公开来源，本次报告未保存。")
     resolved = report["resolved_ticker"].upper().replace("-", ".")
     if report["instrument"] == "unresolved":
         signal = operation_signal(report, None, None)
-        signal["research_decision"] = research_decision(signal, cutoff)
+        apply_decision(signal, research_decision(signal, cutoff))
         return "**挂牌待确认。**\n\n" + narrative + format_signal(signal), signal
-    if ":" in ticker and resolved != ticker.replace("-", "."):
+    requested = ticker.upper().replace("-", ".")
+    resolved_for_request = resolved if ":" in requested else resolved.rsplit(":", 1)[-1]
+    if requested and resolved_for_request != requested:
         raise ValueError(f"返回的挂牌与 {ticker} 不符，本次报告未保存。")
     if report["instrument"] != "equity" or row is None:
         signal = operation_signal(report, None, None)
-        signal["research_decision"] = research_decision(signal, cutoff)
+        apply_decision(signal, research_decision(signal, cutoff))
         return narrative + format_signal(signal), signal
     if resolved != row["ticker"].upper().replace("-", "."):
         raise ValueError("正文与复算数据的证券代码不一致，本次报告未保存。")
-    audit = reconcile(row, report.get("evidence", []), PUBLIC, sec_facts=sec_facts)
+    audit = reconcile(row, report.get("evidence", []), PUBLIC, sec_facts=sec_facts, cutoff=cutoff)
+    if sec_provenance:
+        audit["sec_provenance"] = sec_provenance
+    quote_checks = quote_checks or {}
+    if quote_checks:
+        audit["quote_checks"] = quote_checks
     conflicted = [metric for metric, item in audit["components"].items() if item["status"] == "conflict"]
     conflicted.extend(metric for metric, item in audit["sec_companyfacts"].items() if item["status"] == "different")
-    calc_row = dict(row, **dict.fromkeys(conflicted))
+    price_conflicts = quote_conflicts(quote_checks.get(row["ticker"]))
+    calc_row = dict(row, **(dict.fromkeys(conflicted) | price_conflicts))
+    peers, peer_checks = [], {}
+    for peer in report["peers"][:MAX_PEERS]:
+        facts = (sec_peer_facts or {}).get(issuer_key(peer))
+        checks = check_companyfacts(peer, facts, cutoff) if facts is not None else {}
+        invalid = {key: None for key, check in checks.items() if check["status"] == "different"}
+        invalid.update(quote_conflicts(quote_checks.get(peer["ticker"])))
+        if checks:
+            peer_checks[peer["ticker"]] = checks
+        peers.append(dict(peer, **invalid))
+    if peer_checks:
+        audit["sec_peer_checks"] = peer_checks
     group = [(r, assess(dict(r, growth=r.get("reported_growth")), cutoff, row["return_currency"]))
-             for r in [calc_row, *report["peers"][:MAX_PEERS]]]
+             for r in [calc_row, *peers]]
     fcf, cap, conflict, yields, pe, quoted, _ = group[0][1]
     lines = [
         f"- TTM 自由现金流 **{fcf:,.2f} 百万 {row['currency']}**，{row['ocf']:,.2f} − {row['capex']:,.2f}，截至 {row['period_end']}。 [财报](<{row['filing']}>)" if fcf is not None else "",
@@ -484,8 +555,8 @@ def render_result(report, cutoff, ticker="", *, portfolio=None, add_amount=None,
         f"- TTM FCF 收益率 **{yields:.1%}**。" if yields is not None else "- FCF 收益率待核。" + ("复算与行情商市值差逾 5%。" if conflict else "现金流、股本、币种或日期待核。"),
         f"- TTM 报告口径市盈率 **{pe:.1f} 倍**。" if pe is not None else "",
     ]
-    annual_mode = healthcare_annual_mode(row, report.get("model_sector"), healthcare_annual_weights)
-    ranking_text, ranking, annual_scoring = score(group, annual_mode=annual_mode)
+    annual_mode = healthcare_annual_mode(row, report.get("model_sector"), healthcare_annual_weights, allow_observation_weights)
+    ranking_text, ranking, annual_scoring = score(group, annual_mode=annual_mode, historical=allow_observation_weights)
     valuation = valuation_scenarios(calc_row, group[0][1])
     receipt = nonrecurring_receipts(calc_row, report.get("evidence", []), PUBLIC)
     deduction_source = None
@@ -505,13 +576,19 @@ def render_result(report, cutoff, ticker="", *, portfolio=None, add_amount=None,
         cash_entry = entry
         if receipt and (receipt["status"] == "invalid" or (fcf_deduction or 0) < receipt["value_m"]):
             cash_entry = dict(status="unavailable")
-        value = value_review(report.get("value_investing"), calc_row, audit, cash_entry, PUBLIC, cutoff)
-    signal = operation_signal(report, ranking, fcf, audit=audit, position=position, value=value)
+        value = value_review(report.get("value_investing"), calc_row, audit, cash_entry, PUBLIC, cutoff,
+                             require_industry=require_industry)
+    recognized_fcf = fcf - (fcf_deduction or 0) if fcf is not None else None
+    signal = operation_signal(report, ranking, recognized_fcf, audit=audit, position=position, value=value)
     annual, annual_text = annual_evidence(resolved, signal["sector"])
-    signal.update(source_audit=audit, valuation=valuation, annual_validation=annual, entry_valuation=entry,
-                  research_decision=research_decision(signal, cutoff, row=calc_row, assessment=group[0][1],
-                                                     audit=audit, entry=entry, fcf_deduction=fcf_deduction or 0,
-                                                     position=position, value=value))
+    signal.update(source_audit=audit, valuation=valuation, annual_validation=annual, entry_valuation=entry)
+    selected_profile = annual_scoring["profiles"][annual_mode] if annual_mode else None
+    if selected_profile and not selected_profile["weights"]:
+        result = decision("insufficient", "历史回放", selected_profile["reason"], confidence="unverified")
+    else:
+        result = research_decision(signal, cutoff, row=calc_row, assessment=group[0][1], audit=audit, entry=entry,
+                                   fcf_deduction=fcf_deduction or 0, position=position, value=value)
+    apply_decision(signal, result)
     if value is not None:
         signal["value_investing_review"] = value
     berkshire = disclosure_review(row, report.get("disclosure_identity"), cutoff)
@@ -522,11 +599,13 @@ def render_result(report, cutoff, ticker="", *, portfolio=None, add_amount=None,
     if annual_scoring:
         signal["healthcare_annual_scoring"] = annual_scoring
         ranking_text = format_healthcare_annual(annual_scoring) + "\n\n" + ranking_text
-        annual_text = ("以下为原 63 日权重的一年期历史验证。\n\n" + annual_text
-                       + f"\n\n[直接用 252 日标签训练的对照结果](<{HEALTHCARE_ANNUAL_MODEL}>)")
-    headline = "部分数字的来源或口径存在冲突，相关数据已暂停参与估值与评分。\n\n" if conflicted else ""
+        annual_text = ("以下为原始排名策略的历史对照。当前完整决策规则仍需另行验证。\n\n" + annual_text
+                       + f"\n\n[直接用 252 日标签训练的排名对照结果](<{HEALTHCARE_ANNUAL_MODEL}>)")
+    headline = ("部分数字的来源或口径存在冲突，相关数据已暂停参与估值与评分。\n\n"
+                if conflicted or price_conflicts else "")
     parts = [format_signal(signal).strip(), "", headline + narrative, "", "## 复算与证据",
-             *filter(None, lines), "", *render_audit(audit),
+             *filter(None, lines), "", *render_audit(audit), *render_sec_summary(sec_provenance, peer_checks),
+             *render_quote_summary(quote_checks, row["ticker"]),
              "", "## 同行评分", "", ranking_text, "", *render_valuation(valuation),
              "", *render_entry_valuation(entry), *render_value_review(value),
              *render_disclosures(berkshire),
@@ -540,14 +619,115 @@ def format_signal(signal):
     if checks:
         scores = [check["score"] for check in checks]
         size = "一家或两家" if signal.get("peer_coverage", {}).get("pair_removals") else "一家"
-        label = "旧权重评分" if "healthcare_annual_scoring" in signal else "拟合分"
+        label = "主权重评分"
         score_range = f" 逐次移除{size}同行时{label}为 {min(scores):.1f}–{max(scores):.1f}/100。"
-    decision = signal["research_decision"]
-    return f"\n\n**研究结论 · {decision['action']}**\n\n{decision['method']}。{decision['reason']}{score_range}\n"
+    result = signal["decision"]
+    return f"\n\n**研究结论 · {result['label']}**\n\n{result['method']}。{result['reason']}{score_range}\n"
 
 
 def render(report, cutoff, ticker=""):
     return render_result(report, cutoff, ticker)[0]
+
+
+def render_sec_summary(provenance, peer_checks):
+    if not provenance:
+        return []
+    target = provenance["target"]
+    label = {
+        "fetched": "已读取本次 SEC 数据", "cache_hit": "已读取本地 SEC 快照",
+        "cached_fallback": "已使用上一次 SEC 快照", "fetched_without_cache": "已读取 SEC 数据，快照未保存",
+        "manual": "已读取本次提供的 SEC 快照", "not_supported": "此挂牌的报表口径由原披露复核",
+        "issuer_unverified": "尚需验证 SEC 发行人身份", "unavailable": "本次未取得 SEC 原始数据",
+    }
+    target_status = label.get(target.get("status"), "尚无 SEC 核验状态")
+    if target.get("reason") == "contact_required":
+        target_status += "，可配置 STOCK_RESEARCH_SEC_CONTACT 开启直接读取"
+    lines = [f"- 目标 SEC 数据。{target_status}。"]
+    if provenance["peers"]:
+        different = sum(any(check["status"] == "different" for check in checks.values())
+                        for checks in peer_checks.values())
+        matched = sum(any(check["status"] == "matched" for check in checks.values())
+                      for checks in peer_checks.values())
+        lines.append(f"- {len(provenance['peers'])} 家同行中，{matched} 家至少一项与 SEC 披露一致，"
+                     f"{different} 家存在数值冲突。冲突项已暂停评分。")
+    return lines
+
+
+def sec_inputs(report, snapshots, manual=None):
+    row = report.get("target")
+    target, provenance = manual, dict(target=dict(status="manual"), peers={})
+    if snapshots is None or not row or report["instrument"] != "equity":
+        return target, {}, None
+    if target is None:
+        target, provenance["target"] = snapshots.get(row)
+    peer_facts = {}
+    sec_peers = [peer for peer in report["peers"][:MAX_PEERS] if peer.get("comparable")]
+    for peer in sec_peers:
+        payload, detail = snapshots.get(peer)
+        provenance["peers"][peer["ticker"]] = detail
+        issuer = issuer_key(peer)
+        if payload is not None and issuer:
+            peer_facts[issuer] = payload
+    return target, peer_facts, provenance
+
+
+def quote_inputs(report, snapshots, cutoff):
+    if snapshots is None or not report.get("target") or report["instrument"] != "equity":
+        return {}
+    rows = [report["target"], *(peer for peer in report["peers"][:MAX_PEERS] if peer.get("comparable"))]
+    unique = {row["ticker"]: row for row in reversed(rows)}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        checks = pool.map(lambda row: snapshots.get(row, cutoff), unique.values())
+        return dict(zip(unique, checks))
+
+
+def quote_conflicts(checks):
+    different = {field for field, check in (checks or {}).items()
+                 if isinstance(check, dict) and check.get("status") == "different"}
+    conflicts = {}
+    if different & {"listing", "close", "currency"}:
+        conflicts["close"] = None
+    if "share_basis" in different:
+        conflicts["share_basis_matches"] = False
+    if "total_return" in different:
+        conflicts["total_return"] = None
+    return conflicts
+
+
+def render_quote_summary(checks, ticker):
+    if not checks:
+        return []
+    target = checks.get(ticker, {})
+    status = target.get("close", {}).get("status")
+    text = {"matched": "常规时段收盘价已核对。", "different": "收盘价存在冲突，暂缓估值。",
+            "unavailable": "本次无法独立核对常规收盘价。"}.get(status, "本次没有独立收盘价结果。")
+    if "close" in quote_conflicts(target) and status != "different":
+        text = "挂牌、报价币种或收盘价存在冲突，暂缓估值。"
+    source = target.get("source")
+    link = f" [行情来源](<{source}>)" if source and PUBLIC(source) else ""
+    others = [check for name, check in checks.items() if name != ticker]
+    total = sum(check.get("close", {}).get("status") == "matched" for check in others)
+    return [f"- 独立行情核验。{text}{link}", f"- 同行常规收盘价匹配 {total}/{len(others)}。"]
+
+
+def save_snapshot(path, ticker, now, cutoff, data, signal, evidence_inputs, quote_checks):
+    target_facts, peer_facts, provenance = evidence_inputs
+    close_date = signal.get("close_date")
+    snapshot = dict(schema_version=1, as_of=close_date if day(close_date) != date.max else cutoff.isoformat(),
+                    observed_at=now.isoformat(), report=data, sec_facts=target_facts,
+                    sec_peer_facts=peer_facts, sec_provenance=provenance, quote_checks=quote_checks)
+    path.mkdir(parents=True, exist_ok=True)
+    stamp = now.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    destination = path / f"{ticker.replace(':', '-')}-{stamp}.json"
+    with tempfile.NamedTemporaryFile(dir=path, prefix=".snapshot-", delete=False, mode="w", encoding="utf-8") as out:
+        draft = Path(out.name)
+        try:
+            json.dump(snapshot, out, ensure_ascii=False, separators=(",", ":"))
+            out.close()
+            draft.replace(destination)
+        finally:
+            draft.unlink(missing_ok=True)
+
 
 def run(ticker, as_of):
     cli = str(CLI) if CLI.is_file() else "codex"
@@ -578,6 +758,10 @@ def main():
     parser.add_argument("--signal-only", action="store_true", help="输出机器可读的操作信号。")
     parser.add_argument("--monitor-state", type=Path, help="定时检查的状态文件，与 --signal-only 一起使用。")
     parser.add_argument("--sec-facts", type=Path, help="可选的 SEC Company Facts 原始 JSON，用于独立复算现金流和股数。")
+    parser.add_argument("--sec-cache", type=Path, help="SEC 快照目录；离线输入时仅从此目录复核。")
+    parser.add_argument("--quote-cache", type=Path, help="独立行情快照目录；离线输入时仅从此目录复核。")
+    parser.add_argument("--snapshot-dir", type=Path, help="保存本次公开输入供未来回放，限在线采集。")
+    parser.add_argument("--legacy-value-evidence", action="store_true", help="按旧口径读取没有细分行业证据的离线档案。")
     parser.add_argument("--portfolio", type=Path, help="本地组合快照 JSON，用于估算仓位及加仓限制。")
     parser.add_argument("--add-amount", type=float, help="按组合基础币种计算的拟加仓金额。")
     parser.add_argument("--max-weight", type=float, help="由你设定的单股仓位比例上限，例如 0.10 表示 10%%。")
@@ -591,6 +775,10 @@ def main():
         parser.error("--monitor-state 需要 --signal-only。")
     if args.as_of and not args.input_json:
         parser.error("--as-of 需要对应日期的 --input-json。")
+    if args.snapshot_dir and args.input_json:
+        parser.error("--snapshot-dir 需要本次在线采集的证据。")
+    if args.legacy_value_evidence and not args.input_json:
+        parser.error("--legacy-value-evidence 只用于已有离线档案。")
     if not args.portfolio and (args.add_amount is not None or args.max_weight is not None):
         parser.error("测算仓位需要 --portfolio 提供组合净资产和单股市值。")
     if args.entry_yield is not None and not (amount(args.entry_yield, maximum=1.0) and args.entry_yield > 0):
@@ -608,20 +796,37 @@ def main():
                 print(f"正在核对 {ticker} 的财报、行情和股本……", flush=True)
             data = run(ticker, now)
         portfolio = json.loads(args.portfolio.read_text(encoding="utf-8")) if args.portfolio else None
-        sec_facts = json.loads(args.sec_facts.read_text(encoding="utf-8")) if args.sec_facts else None
-        body, signal = render_result(data, args.as_of or now.date(), ticker, portfolio=portfolio,
-                                     add_amount=args.add_amount, max_weight=args.max_weight, sec_facts=sec_facts,
-                                     entry_yield=args.entry_yield, fcf_deduction=args.fcf_deduction,
-                                     healthcare_annual_weights=args.healthcare_annual_weights)
+        manual_facts = json.loads(args.sec_facts.read_text(encoding="utf-8")) if args.sec_facts else None
+        snapshots = None
+        if not args.input_json or args.sec_cache:
+            snapshots = SecSnapshots(args.sec_cache or SEC_CACHE, allow_network=not args.input_json,
+                                     contact=os.environ.get("STOCK_RESEARCH_SEC_CONTACT"))
+        evidence_inputs = sec_inputs(data, snapshots, manual_facts)
+        verified_facts, verified_peers, provenance = evidence_inputs
+        cutoff = args.as_of or now.date()
+        quotes = None
+        if not args.input_json or args.quote_cache:
+            quotes = QuoteSnapshots(args.quote_cache or QUOTE_CACHE, allow_network=not args.input_json)
+        quote_checks = quote_inputs(data, quotes, cutoff)
+        evaluation = dict(sec_facts=verified_facts, sec_peer_facts=verified_peers, sec_provenance=provenance,
+                          quote_checks=quote_checks,
+                          healthcare_annual_weights=args.healthcare_annual_weights,
+                          require_industry=not args.legacy_value_evidence)
+        body, signal = render_result(data, cutoff, ticker, portfolio=portfolio, add_amount=args.add_amount,
+                                     max_weight=args.max_weight, entry_yield=args.entry_yield,
+                                     fcf_deduction=args.fcf_deduction, **evaluation)
+        if args.snapshot_dir:
+            save_snapshot(args.snapshot_dir, ticker, datetime.now().astimezone(), cutoff, data, signal,
+                          evidence_inputs, quote_checks)
         if args.signal_only:
             if args.monitor_state:
                 public_view = signal
                 if args.portfolio or args.entry_yield is not None or args.fcf_deduction is not None:
                     # Local scenarios must not affect the public watch history.
-                    _, public_view = render_result(data, args.as_of or now.date(), ticker, sec_facts=sec_facts,
-                                                   healthcare_annual_weights=args.healthcare_annual_weights)
+                    _, public_view = render_result(data, cutoff, ticker, **evaluation)
                 public_signal = {key: value for key, value in public_view.items()
                                  if key not in {"position", "entry_valuation", "research_decision", "berkshire_disclosures"}}
+                signal["monitor_decision"] = public_signal["decision"]
                 signal["notify"] = record_check(args.monitor_state, public_signal, now)
             print(json.dumps(signal, ensure_ascii=False))
             return

@@ -4,7 +4,7 @@ from math import isclose, isfinite
 import re
 from urllib.parse import urlsplit
 
-from historical_fundamentals import Fundamentals
+from historical_fundamentals import FLOW_TAGS, Fundamentals, MILLION, SHARES
 
 
 METRICS = {
@@ -42,21 +42,33 @@ def date_or_none(value):
 def filing_cik(url):
     if not isinstance(url, str):
         return None
-    parsed = urlsplit(url)
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return None
     match = CIK_ROUTE.fullmatch(parsed.path) if parsed.hostname in {"www.sec.gov", "sec.gov"} else None
     return int(match[1]) if match else None
 
 
 def issuer_key(row):
-    text = row["issuer_id"].strip().casefold()
+    text = (row.get("issuer_id") or "").strip().casefold()
     cik = re.fullmatch(r"(?:cik[: ]*)?(\d{1,10})", text)
-    known = {value for value in (filing_cik(row["filing"]), filing_cik(row["share_filing"]),
-                                 int(cik[1]) if cik else None) if value is not None}
+    known = {value for value in (filing_cik(row.get("filing")), filing_cik(row.get("share_filing")),
+                                 int(cik[1]) if cik else None) if value}
     if len(known) > 1:
         return ""
     if known:
         return f"cik{known.pop()}"
     return re.sub(r"[\W_]", "", text)
+
+
+def row_cik(row):
+    issuer = issuer_key(row)
+    return int(issuer[3:]) if re.fullmatch(r"cik[1-9]\d{0,9}", issuer) else None
+
+
+def companyfacts_url(cik):
+    return f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 
 
 def read_component(raw, unit, cutoff, cik, public_url):
@@ -137,13 +149,84 @@ def source_total(metric, raw, row, cik, public_url):
     raise ValueError("原始项目存在缺项或可能重复计入")
 
 
-def reconcile(row, evidence, public_url, sec_facts=None):
+def known_before(close, claimed_disclosure):
+    claimed = date_or_none(claimed_disclosure)
+    # Company Facts supplies a filing date without an intraday timestamp. Same-close
+    # filings are withheld even if the research input reports them as available.
+    return min(close, claimed + timedelta(days=1)) if claimed and claimed < close else close
+
+
+def check_companyfacts(row, sec_facts, cutoff=None):
+    """Compare USD metrics for the exact input periods, using only then-known facts."""
+    cik = row_cik(row)
+    if cik is None or str(sec_facts.get("cik", "")).lstrip("0") != str(cik):
+        raise ValueError("SEC Company Facts 文件与财报发行人不符。")
+    close = date_or_none(row.get("close_date"))
+    if row.get("currency") != "USD" or close is None or (cutoff is not None and close > cutoff):
+        return {}
+    registry = Fundamentals(sec_facts)
+    financial_day = known_before(close, row.get("published_on"))
+    end = date_or_none(row.get("period_end"))
+    report = max((fact for fact in registry.reports.values() if fact.end == end and fact.filed < financial_day),
+                 key=lambda fact: (fact.filed, -fact.start.toordinal(), fact.accession), default=None)
+    official = {}
+    if report:
+        window = report.start, report.end
+        for metric in ("ocf", "capex", "earnings"):
+            value, facts = registry._flow(metric, window, financial_day)
+            if value is not None:
+                official[metric] = (value / MILLION, facts)
+        prior = registry._preceding_year(*window, financial_day)
+        sales, sales_facts = registry._flow("sales", window, financial_day)
+        previous_sales, previous_facts = registry._flow("sales", prior, financial_day) if prior else (None, [])
+        growth_facts = sales_facts + previous_facts
+        if sales is not None and previous_sales is not None and previous_sales > 0 and any(
+            all(fact in registry.facts[tag].get((fact.start, fact.end), ()) for fact in growth_facts)
+            for tag in FLOW_TAGS["sales"]
+        ):
+            official["reported_growth"] = (100 * (sales / previous_sales - 1), growth_facts)
+        income, income_facts = registry._flow("operating_income", window, financial_day)
+        depreciation, depreciation_facts = registry._flow("da", window, financial_day)
+        if income is not None and depreciation is not None:
+            official["ebitda"] = ((income + depreciation) / MILLION, income_facts + depreciation_facts)
+        balances = {key: registry._balance(key, end, financial_day)
+                    for key in ("cash", "long_debt", "current_debt", "current_portion", "short_borrowings")}
+        current = ([balances["current_debt"]] if balances["current_debt"] else
+                   [balances["current_portion"], balances["short_borrowings"]])
+        debt = [balances["long_debt"], *current]
+        cash = balances["cash"]
+        if cash is not None and all(fact is not None for fact in debt):
+            official["net_debt"] = ((sum(fact.value for fact in debt) - cash.value) / MILLION, [*debt, cash])
+    shares_day = known_before(close, row.get("shares_available_on"))
+    shares_end = date_or_none(row.get("shares_date"))
+    if row.get("share_basis_matches") and shares_end and shares_end <= shares_day:
+        shares = registry._known(registry.facts[SHARES].get((None, shares_end), ()), shares_day)
+        if shares is not None and shares.value > 0:
+            official["shares_m"] = (shares.value / MILLION, [shares])
+
+    checks = {}
+    for metric in (*METRICS, "earnings", "reported_growth", "ebitda"):
+        supplied = row.get(metric)
+        if type(supplied) not in (float, int) or abs(supplied) > 1e20 or not isfinite(supplied):
+            continue
+        source = companyfacts_url(cik)
+        if metric not in official:
+            checks[metric] = dict(status="unavailable", source=source)
+            continue
+        value, facts = official[metric]
+        checks[metric] = dict(
+            status="matched" if isclose(value, supplied, rel_tol=.001, abs_tol=.05) else "different",
+            value=value, source=source,
+            facts=[dict(start=str(fact.start) if fact.start else "", end=str(fact.end), filed=str(fact.filed),
+                        accession=fact.accession, source=registry._url(fact), value=fact.value) for fact in facts],
+        )
+    return checks
+
+
+def reconcile(row, evidence, public_url, sec_facts=None, cutoff=None):
     checks = {}
     issuer_conflict = bool(row.get("issuer_id")) and not issuer_key(row)
-    cik = filing_cik(row.get("filing")) or filing_cik(row.get("share_filing"))
-    if cik is None:
-        match = re.fullmatch(r"(?:CIK[: ]*)?(\d{1,10})", str(row.get("issuer_id", "")), re.I)
-        cik = int(match[1]) if match else None
+    cik = row_cik(row)
     for metric in METRICS:
         candidates = [item for item in evidence if item.get("metric") == metric]
         if row.get(metric) is not None and issuer_conflict:
@@ -164,22 +247,11 @@ def reconcile(row, evidence, public_url, sec_facts=None):
                 checks[metric]["reason"] = "披露组成项目复算与报告估数不同"
         except (ValueError, TypeError, KeyError, OverflowError) as error:
             checks[metric] = dict(status="conflict", reason=str(error))
-    confirmed = {}
-    if sec_facts is not None:
-        if cik is None or int(sec_facts["cik"]) != cik:
-            raise ValueError("SEC Company Facts 文件与财报发行人不符。")
-        close = date_or_none(row.get("close_date"))
-        if row.get("currency") == "USD" and close:
-            official = Fundamentals(sec_facts).at(close)
-            if official:
-                sec_url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
-                for metric in ("ocf", "capex", "shares_m"):
-                    period = "shares_date" if metric == "shares_m" else "period_end"
-                    value = official.get(metric)
-                    if value is not None and row.get(period) == official[period] and row.get(metric) is not None:
-                        matched = isclose(value, row[metric], rel_tol=.001, abs_tol=.05)
-                        confirmed[metric] = dict(status="matched" if matched else "different",
-                                                 value=value, source=sec_url)
+    confirmed = check_companyfacts(row, sec_facts, cutoff=cutoff) if sec_facts is not None else {}
+    for metric, component in checks.items():
+        independent = confirmed.get(metric, {})
+        if component["status"] == "missing" and independent.get("status") == "matched":
+            component.update(status="reconciled", recalculated=independent["value"], basis="sec_companyfacts")
     return dict(components=checks, sec_companyfacts=confirmed)
 
 
@@ -198,7 +270,11 @@ def render_audit(audit):
         sources = " ".join(f"[{ROLE_LABELS[item['role']]}](<{item['source']}>)" for item in components)
         sec = audit["sec_companyfacts"].get(metric)
         if sec:
-            detail += "。与 SEC 结构化数据相符" if sec["status"] == "matched" else "。与 SEC 结构化数据有差异，需核对列报范围"
+            detail += {
+                "matched": "。与 SEC 结构化数据相符",
+                "different": "。与 SEC 结构化数据有差异，需核对列报范围",
+                "unavailable": "。SEC 标准标签或对应披露日资料不足",
+            }[sec["status"]]
             sources += f" [SEC 报送数据](<{sec['source']}>)"
         lines.append(f"- {METRICS[metric]} · {statements[check['status']]}{detail}。 {sources}".rstrip())
     return lines
